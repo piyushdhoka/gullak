@@ -54,7 +54,7 @@ Gullak turns that SMS into a sorted, totalled expense. No bank login, nothing to
 
 1. Open **[gullak.sparkstudio.co.in](https://gullak.sparkstudio.co.in)** in Safari.
 2. **Share › Add to Home Screen**.
-3. Sign up, then follow **Setup** to add one Shortcuts automation that passes each new SMS to Gullak.
+3. Sign up, then follow **Setup** to add one Shortcuts automation that passes each new SMS (its text, time and sender) to Gullak. Messages from people are dropped without being read.
 
 No App Store needed; it updates itself.
 

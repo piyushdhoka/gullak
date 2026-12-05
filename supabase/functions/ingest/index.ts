@@ -2,7 +2,9 @@
 //
 //   iPhone (Shortcuts automation)  POST /functions/v1/ingest/<capture key>
 //                                  (via https://gullak.sparkstudio.co.in/ingest/<capture key>)
-//                                  body: { "text": "...", "received_at": "..." }  or the raw SMS as text
+//                                  body: { "text": "...", "received_at": "...", "sender": "VM-HDFCBK" }
+//                                  or the raw SMS as text. `sender` is optional; with it, people's messages are
+//                                  dropped before the text is read (isBankSender).
 //   Android app                    POST /functions/v1/ingest   Authorization: Bearer <user JWT>
 //                                  body: { "captures": [ParsedCapture, ...] }   (read on the phone: no SMS text)
 //   App "Send test SMS" button     POST /functions/v1/ingest   Authorization: Bearer <user JWT>

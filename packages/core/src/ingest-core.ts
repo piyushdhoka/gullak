@@ -96,9 +96,14 @@ export function looksFinancial(text: string): boolean {
  * prefix and show "HDFCBK") or short codes ("56767"); people send from phone numbers (or a saved name). The Android app only
  * reads SMS from senders of this shape, so personal chats are never read.
  */
+/** A person's number (+91 98765 43210, 9876543210): banks send from IDs and short codes instead. */
+export function isPhoneNumber(address: string): boolean {
+  return /^\+?\d{7,}$/.test(address.trim().replace(/[\s()-]/g, ''));
+}
+
 export function isBankSender(address: string): boolean {
   const id = address.trim().toUpperCase();
-  if (/^\+?\d{7,}$/.test(id.replace(/[\s-]/g, ''))) return false;
+  if (isPhoneNumber(id)) return false;
   if (/^\d{5,6}$/.test(id)) return true;
   // Bare IDs are the 6-character DLT header ("HDFCBK"), so short names like "Mom" never match.
   if (/^[A-Z0-9]{6}$/.test(id)) return /[A-Z]/.test(id);
@@ -318,7 +323,9 @@ export async function processCapture(deps: IngestDeps, input: CaptureInput): Pro
   const text = (input.text ?? '').slice(0, MAX_SMS_LENGTH);
   const receivedAt = normaliseReceivedAt(input.receivedAt, now);
 
-  if (input.sender && !isBankSender(input.sender)) return { status: 'ignored', reason: 'not a bank message (not stored)' };
+  // A phone number is a person: drop it unread. Any other sender (a bank ID, or a bank saved as a contact
+  // name like "HDFC Bank") goes on to the usual check below.
+  if (input.sender && isPhoneNumber(input.sender)) return { status: 'ignored', reason: 'not a bank message (not stored)' };
   const parsed = await parseCapture(text, receivedAt);
   if (parsed.status === 'ignored' && parsed.reason === 'not a bank message') {
     return { status: 'ignored', reason: 'not a bank message (not stored)' };

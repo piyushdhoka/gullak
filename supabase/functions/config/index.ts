@@ -1,5 +1,6 @@
 // GET /functions/v1/config: public settings the app needs before/after sign-in.
-// { vapidPublicKey, shortcutUrl }. Deployed with JWT verification off (nothing private here).
+// { vapidPublicKey, shortcutUrl }. A shared Shortcut set in SHORTCUT_URL must send text, received_at and sender
+// (Shortcut Input › Sender), like the manual steps in Setup. Deployed with JWT verification off (nothing private here).
 
 import { CORS, json, vapidKeys } from '../_shared/server.ts';
 

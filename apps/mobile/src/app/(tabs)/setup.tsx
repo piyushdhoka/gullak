@@ -321,7 +321,8 @@ const SHORTCUT_STEPS = [
   'Message Contains: type a single space, so every message triggers it. Choose “Run Immediately” and turn off “Notify When Run”. Tap Next.',
   'Choose “New Blank Automation”, then add the action “Get Contents of URL”.',
   'URL: paste your capture address. Tap the arrow to show more and set Method to POST. No headers needed.',
-  'Request Body: JSON. Add a Text field named text and set it to Shortcut Input (Content). Add a Text field named received_at and set it to Current Date. Add a Text field named sender and set it to Shortcut Input (Sender), so messages from people are dropped unread.',
+  'Request Body: JSON. Add a Text field named text and set it to Shortcut Input, then tap it and choose Content. Add a Text field named received_at and set it to Current Date.',
+  'Add one more Text field named sender and set it to Shortcut Input, then tap it and choose Sender. Messages from people are then dropped without being read.',
   'Tap Done. Personal messages are dropped without being read or saved; Gullak keeps only the payment, never the SMS.',
 ];
 

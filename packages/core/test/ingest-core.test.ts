@@ -292,4 +292,11 @@ describe('iPhone: personal messages are never read', () => {
     expect(txns.size).toBe(0);
     expect((await processCapture(deps, { userId: 'u1', text: HDFC, sender: 'VM-HDFCBK', now: NOW })).status).toBe('saved');
   });
+
+  it('still reads a bank saved as a contact name', async () => {
+    const { deps, txns } = fakeDeps();
+    const r = await processCapture(deps, { userId: 'u1', text: HDFC, sender: 'HDFC Bank', now: NOW });
+    expect(r.status).toBe('saved');
+    expect(txns.size).toBe(1);
+  });
 });
