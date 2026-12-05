@@ -2,7 +2,7 @@
   "expo": {
     "name": "Gullak",
     "slug": "gullak",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gullak",
@@ -61,7 +61,7 @@
             "useLegacyPackaging": true,
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "# Gullak's own native modules are found by name (Expo autolinking, the SMS receiver and its background service).\n-keep class expo.modules.smsinbox.** { *; }\n-keep class expo.modules.receiptreader.** { *; }"
+            "extraProguardRules": "# Gullak's own native modules are found by name (Expo autolinking, the SMS receiver and its background service).\n-keep class expo.modules.smsinbox.** { *; }\n-keep class expo.modules.receiptreader.** { *; }\n# WorkManager (expo-background-task) creates its Room database by reflection on start; without this R8 drops\n# the constructor and the app crashes on launch (NoSuchMethodException: WorkDatabase_Impl.<init>).\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
           }
         }
       ],
