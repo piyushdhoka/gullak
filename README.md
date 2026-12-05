@@ -13,6 +13,7 @@ Gullak turns that SMS into a sorted, totalled expense. No bank login, nothing to
 [![Android APK](https://img.shields.io/github/v/release/piyushdhoka/gullak?style=flat-square&label=android%20apk&logo=android&logoColor=white&color=3DDC84)](https://github.com/piyushdhoka/gullak/releases/latest)
 [![Privacy](https://img.shields.io/badge/privacy-SMS%20never%20stored-1c0f0c?style=flat-square)](https://gullak.sparkstudio.co.in/privacy)
 [![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev)
+[![License: MIT](https://img.shields.io/github/license/piyushdhoka/gullak?style=flat-square&color=blue)](LICENSE)
 
 [**Get Gullak**](https://gullak.sparkstudio.co.in/install) · [How it works](https://gullak.sparkstudio.co.in/how-it-works) · [Features](https://gullak.sparkstudio.co.in/features) · [Privacy](https://gullak.sparkstudio.co.in/privacy) · [FAQ](https://gullak.sparkstudio.co.in/faq)
 
@@ -132,6 +133,8 @@ Phones on older versions see **Update available** in Setup.
 ## 👥 Made by
 
 [Piyush Dhoka](https://piyush.sparkstudio.co.in/) · [Vedant Pandhare](https://vedant.sparkstudio.co.in/) · [Aadarsh Pathre](https://aadarsh.sparkstudio.co.in/)
+
+Gullak is open source under the [MIT License](LICENSE).
 
 <div align="center">
 <sub>Made in India for every rupee 🪙</sub>
