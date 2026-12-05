@@ -481,7 +481,7 @@ function SmsStep({ mark, denied, busy, progress, result, run, live }: ReturnType
   const note = !smsSupported
     ? 'Reading SMS needs the installed Gullak app. It doesn’t work inside Expo Go.'
     : denied
-      ? 'SMS access is off. Turn it on in Settings › Apps › Gullak › Permissions › SMS, then tap again.'
+      ? 'SMS access is off. Android locks it for apps installed from a download, so: tap Open Settings, then ⋮ (top right) › Allow restricted settings and confirm. Then Permissions › SMS › Allow, come back and tap Turn On again.'
       : busy
         ? `Sending… ${progress?.sent ?? 0} SMS so far, ${progress?.saved ?? 0} new payments.`
         : (result ??

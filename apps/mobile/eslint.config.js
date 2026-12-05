@@ -5,6 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // src/components/pinui is vendored from pinui.xyz and kept as published.
+    ignores: ['dist/*', 'src/components/pinui/*'],
   },
 ]);

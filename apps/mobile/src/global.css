@@ -2,6 +2,15 @@
    only downloads a file when the page actually uses those characters: the Hindi font is
    fetched only where Devanagari appears. */
 @font-face {
+  /* The bill on the home page (components/pinui). Latin only; ₹ falls back to the next face. */
+  font-family: 'Roboto Condensed';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/roboto-condensed-latin.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Geist';
   font-style: normal;
   font-weight: 400 700;

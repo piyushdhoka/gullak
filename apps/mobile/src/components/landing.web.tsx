@@ -22,9 +22,13 @@ import { useColors } from '@/ui/theme';
 
 import { hasAuthLinkError } from './auth-link';
 import { LandingPot } from './landing-pot';
+import BoardingPass from './pinui/BoardingPass';
+import type { Flight } from './pinui/boarding-pass-layout';
 import styles from './landing.module.css';
 
 /* ---------------- routes ---------------- */
+
+const REPO_URL = 'https://github.com/piyushdhoka/gullak';
 
 const NAV: { href: Href & string; label: string }[] = [
   { href: '/how-it-works', label: 'How it works' },
@@ -159,45 +163,77 @@ function Site({
 
       <footer className={styles.footer}>
         <Band className={styles.footerBand} waves={24} />
-        <div className={styles.footerInner}>
-          <div className={styles.footerBrand}>
-            <Mascot size={120} className={styles.footerMascot} />
-            <div>
-              <p className={styles.footerMark}>
-                <SiteLink href="/" className={styles.footerHome} label={`${APP_NAME} home`}>
-                  <Logotype />
-                </SiteLink>
-              </p>
-              <p className={styles.footerLine}>Every rupee, sorted on its own. Free for iPhone and Android.</p>
-            </div>
+        <div className={styles.footerTop}>
+          <div>
+            <p className={styles.footerSay}>Drop it in. Gullak keeps count.</p>
+            <p className={styles.footerLine}>
+              Free for iPhone and Android. Your bank’s SMS in, a sorted month out, and the SMS itself never kept.
+            </p>
           </div>
           <GetIt onClay hideSignIn />
         </div>
-        <Band className={styles.footerBand} waves={24} dots={false} />
-        <div className={styles.footerLinks}>
-          {NAV.map((n) => (
-            <SiteLink key={n.href} href={n.href}>
-              {n.label}
-            </SiteLink>
-          ))}
-          <SiteLink href="/install">Install</SiteLink>
-          <SiteLink href="/privacy">Privacy</SiteLink>
-        </div>
-        <p className={styles.footerMaker}>
-          Made by{' '}
-          {MAKERS.map((m, i) => (
-            <Fragment key={m.name}>
-              {i > 0 ? (i === MAKERS.length - 1 ? ' and ' : ', ') : null}
-              {m.url ? (
-                <a href={m.url} target="_blank" rel="noopener" lang="en">
-                  {m.name}
+
+        <nav className={styles.footerCols} aria-label="Footer">
+          <div>
+            <p className={styles.footerHead}>Gullak</p>
+            <ul>
+              {NAV.slice(0, 2).map((n) => (
+                <li key={n.href}>
+                  <SiteLink href={n.href}>{n.label}</SiteLink>
+                </li>
+              ))}
+              <li>
+                <SiteLink href="/install">Install</SiteLink>
+              </li>
+              <li>
+                <SiteLink href="/sign-in">Sign in</SiteLink>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p className={styles.footerHead}>Help</p>
+            <ul>
+              <li>
+                <SiteLink href="/faq">Questions</SiteLink>
+              </li>
+              <li>
+                <SiteLink href="/privacy">Privacy policy</SiteLink>
+              </li>
+              <li>
+                <a href={REPO_URL} target="_blank" rel="noopener">
+                  Source code
                 </a>
-              ) : (
-                <span lang="en">{m.name}</span>
-              )}
-            </Fragment>
-          ))}
-        </p>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p className={styles.footerHead}>Made by</p>
+            <ul>
+              {MAKERS.map((m) => (
+                <li key={m.name} lang="en">
+                  {m.url ? (
+                    <a href={m.url} target="_blank" rel="noopener">
+                      {m.name}
+                    </a>
+                  ) : (
+                    m.name
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+
+        <div className={styles.footerShelf}>
+          <SiteLink href="/" className={styles.footerGiant} label={`${APP_NAME} home`}>
+            <Logotype />
+          </SiteLink>
+          <Mascot size={120} className={styles.footerMascot} />
+        </div>
+        <div className={styles.footerFine}>
+          <p>Open source under the MIT License.</p>
+          <p>Made in India, for every rupee.</p>
+        </div>
       </footer>
     </div>
   );
@@ -240,6 +276,7 @@ export function Landing() {
   const pageRef = useRef<HTMLDivElement>(null);
   const riseRef = useRef<HTMLDivElement>(null);
   useRise(pageRef, riseRef);
+  const dark = useDarkScheme();
   return (
     <Site page="home" ld={[webApplicationLd(), organizationLd()]} pageRef={pageRef}>
       <header className={styles.hero}>
@@ -287,14 +324,7 @@ export function Landing() {
             <PixelArrow className={styles.tfArrow} />
             <figure className={styles.tfOut}>
               <figcaption className={styles.tfCap}>What lands in Gullak</figcaption>
-              <div className={styles.txnCard}>
-                <Tile name="Swiggy" category="Food" size={42} />
-                <span className={styles.txnBody}>
-                  <span className={styles.txnName}>Swiggy</span>
-                  <span className={styles.txnMeta}>Food · HDFC Bank •1234</span>
-                </span>
-                <span className={styles.txnAmt}>₹250</span>
-              </div>
+              <BoardingPass flight={SWIGGY_BILL} theme={dark ? 'dark' : 'light'} />
             </figure>
           </div>
         </section>
@@ -1068,6 +1098,43 @@ function useReducedMotion() {
     () => false,
   );
 }
+
+/** prefers-color-scheme: dark, read after mount (light during the static render). */
+const DARK = '(prefers-color-scheme: dark)';
+function subscribeDark(on: () => void) {
+  const mq = window.matchMedia(DARK);
+  mq.addEventListener('change', on);
+  return () => mq.removeEventListener('change', on);
+}
+function useDarkScheme() {
+  return useSyncExternalStore(
+    subscribeDark,
+    () => window.matchMedia(DARK).matches,
+    () => false,
+  );
+}
+
+/**
+ * The SMS beside it, as a restaurant bill: the same shop, total, date, bank and reference, plus the stamp
+ * Gullak adds (the category). Tear the stub and it flies off, filed.
+ */
+const SWIGGY_BILL: Flight = {
+  shop: 'Swiggy',
+  place: 'Food delivery, Bengaluru',
+  meta: 'Bill no. 4567, 22 Nov 2026, 8:42 PM',
+  items: [
+    { name: 'Paneer tikka roll', qty: '1', amount: '149.00' },
+    { name: 'Masala chaas', qty: '2', amount: '58.00' },
+    { name: 'Gulab jamun', qty: '1', amount: '30.00' },
+  ],
+  subtotal: '237.00',
+  taxes: '13.00',
+  total: '₹250.00',
+  paid: 'Paid by UPI from HDFC Bank A/c XX1234',
+  category: 'Food',
+  note: 'Sorted by Gullak in 2 seconds',
+  ref: '528461234567',
+};
 
 /** Counts from the last value to the new one (jumps straight there with reduced motion). */
 function NumberTicker({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {

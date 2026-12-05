@@ -100,13 +100,8 @@
   border-radius: 10px;
 }
 
-.page p,
-.page h1,
-.page h2,
-.page h3,
-.page figure,
-.page dl,
-.page dd {
+/* Zero specificity, like the reset above, so a class's own margin (e.g. .devicesNote) always wins. */
+:where(.page) :where(p, h1, h2, h3, figure, dl, dd) {
   margin: 0;
 }
 
@@ -1171,39 +1166,36 @@
   }
 }
 
-.footerInner {
+/* Top: what Gullak is in one line, and how to get it. */
+.footerTop {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 32px 20px;
-  display: flex;
-  flex-wrap: wrap;
+  padding: 48px 20px 40px;
+  display: grid;
   align-items: center;
-  justify-content: space-between;
   gap: 28px;
 }
 
-.footerBrand {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  min-width: 0;
+@media (min-width: 900px) {
+  .footerTop {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 48px;
+  }
 }
 
-.footerMascot {
-  width: 104px !important;
-  height: 104px !important;
-  filter: drop-shadow(3px 3px 0 #1c0f0c);
-}
-
-.footerMark {
-  font-size: 60px;
-  line-height: 0.9;
+.footerSay {
+  font-family: var(--pixel);
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 0.92;
+  text-wrap: balance;
 }
 
 .footerLine {
-  margin-top: 6px !important;
+  margin-top: 12px !important;
+  max-width: 30em;
   font-size: 16px;
   font-weight: 500;
+  opacity: 0.92;
 }
 
 .footer .qrCard {
@@ -1221,41 +1213,111 @@
   outline-color: #ffd866;
 }
 
-.footerLinks {
+/* Middle: three short lists. */
+.footerCols {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 20px 20px 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 26px;
+  padding: 32px 20px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 24px 32px;
+  border-top: 2px dashed color-mix(in srgb, var(--on-footer) 45%, transparent);
+}
+
+.footerHead {
+  font-family: var(--pixel);
+  font-size: 26px;
+  line-height: 1;
+  margin-bottom: 10px !important;
+}
+
+.footerCols ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
   font-size: 15px;
   font-weight: 600;
 }
 
-.footerLinks a {
+.footerCols a {
+  display: inline-block;
+  padding: 5px 0;
+  color: inherit;
   text-decoration: none;
-  padding: 6px 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .footerLinks a:hover {
+  .footerCols a:hover {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
   }
 }
 
-.footerMaker {
+/* Bottom: the wordmark as big as the page is wide, with the pot sitting on it. */
+.footerShelf {
+  position: relative;
   max-width: 1080px;
-  margin: 0 auto;
-  padding: 8px 20px 0;
-  font-size: 15px;
-  font-weight: 500;
+  margin: 40px auto 0;
+  padding: 0 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
 }
 
-.footerMaker a {
-  font-weight: 700;
-  text-underline-offset: 4px;
+.footerGiant {
+  display: block;
+  color: var(--clay-deep);
+  text-decoration: none;
+  font-size: clamp(120px, 27vw, 300px);
+  line-height: 0.78;
+  /* A solid hard shadow only: an outline (text-stroke) traces the overlapping strokes inside the Devanagari
+     glyphs and draws stray lines through them. */
+  text-shadow: 5px 5px 0 #1c0f0c;
+}
+
+@media (prefers-color-scheme: dark) {
+  .footerGiant {
+    color: #a8341a;
+  }
+}
+
+.footerMascot {
+  margin: 0 0 1.5vw 1.5vw;
+  width: clamp(64px, 11vw, 124px) !important;
+  height: auto !important;
+  filter: drop-shadow(4px 4px 0 #1c0f0c);
+  transform: rotate(6deg);
+}
+
+.footerFine {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 20px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+/* Phones: the same rhythm, one step tighter, so sections don't drift apart on a narrow screen. */
+@media (max-width: 759px) {
+  .intro {
+    padding-top: 64px;
+  }
+  .devices,
+  .note {
+    padding-top: 56px;
+  }
+  .next {
+    padding-top: 40px;
+    padding-bottom: 64px;
+  }
 }
 
 /* ---------- subpages ---------- */
