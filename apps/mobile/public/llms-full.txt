@@ -1,6 +1,6 @@
 # Gullak (full text)
 
-Gullak is a free expense tracker for India, made by Piyush Dhoka (https://piyush.sparkstudio.co.in/), Vedant Pandhare (https://vedant.sparkstudio.co.in/) and Aadarsh Pathre (https://aadarsh.sparkstudio.co.in/). Tagline: "Every rupee, sorted on its own." It reads bank SMS (forwarded by an iPhone Shortcut, or read on the phone by the Android app) and sorts each payment automatically. SMS text is never stored. No bank login. Installs from Safari on iPhone; on Android it is an app downloaded from the website (not on the Play Store).
+Gullak is a free expense tracker for India, made by Piyush Dhoka (https://piyush.sparkstudio.co.in/), Vedant Pandhare (https://vedant.sparkstudio.co.in/) and Aadarsh Pathre (https://aadarsh.sparkstudio.co.in/). Tagline: "Every rupee, sorted on its own." It reads bank SMS (forwarded by an iPhone Shortcut, or read on the phone by the Android app) and sorts each payment automatically. SMS text is never stored. No bank login. Installs from Safari on iPhone; on Android it is an app downloaded from the website.
 
 ## How it works
 1. You pay. GPay, PhonePe, a card, anything. Your bank sends its usual SMS a moment later.
@@ -15,10 +15,8 @@ Q: Which banks and apps does it work with?
 A: Any UPI app (GPay, PhonePe, Paytm, CRED, BHIM) and cards, because it reads the SMS your bank sends. HDFC, SBI, ICICI, Axis, Kotak, Yes, IDFC FIRST and more are supported. If a message is not understood, it is kept aside so nothing is lost.
 
 Q: Is it on Android?
-A: Yes. Download the Gullak app from https://gullak.sparkstudio.co.in/install (not on the Play Store). It reads bank SMS on the phone and records each payment within seconds, even with the app closed.
+A: Yes. Download the Gullak app from https://gullak.sparkstudio.co.in/install. It reads bank SMS on the phone and records each payment within seconds, even with the app closed.
 
-Q: Why isn't it in the App Store?
-A: Gullak installs straight from Safari: open the site on your iPhone, tap Share, then Add to Home Screen. It updates itself and never expires.
 
 Q: What about UPI Lite and cash?
 A: UPI Lite payments usually do not send an SMS, so they cannot be picked up automatically. You can add those by hand.

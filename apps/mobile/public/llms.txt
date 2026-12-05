@@ -18,7 +18,7 @@ Made by [Piyush Dhoka](https://piyush.sparkstudio.co.in/), [Vedant Pandhare](htt
 1. Open https://gullak.sparkstudio.co.in in Safari on your iPhone.
 2. Tap Share, choose Add to Home Screen, then Add.
 3. Open Gullak from the Home Screen and create your account.
-It is not in the App Store; it updates itself and does not expire.
+It updates itself and does not expire.
 
 ## Features
 - Automatic categories for UPI, card, NEFT/IMPS, ATM and salary SMS from major Indian banks (HDFC, SBI, ICICI, Axis, Kotak, Yes, IDFC FIRST and more).
@@ -29,7 +29,7 @@ It is not in the App Store; it updates itself and does not expire.
 - [Home](https://gullak.sparkstudio.co.in/): what Gullak is.
 - [How it works](https://gullak.sparkstudio.co.in/how-it-works): the three steps.
 - [Features](https://gullak.sparkstudio.co.in/features): categories, budgets, jars, Gullu, privacy.
-- [FAQ](https://gullak.sparkstudio.co.in/faq): privacy, banks, Android, App Store, UPI Lite.
+- [FAQ](https://gullak.sparkstudio.co.in/faq): privacy, banks, Android, UPI Lite.
 - [Install](https://gullak.sparkstudio.co.in/install): add Gullak to your iPhone.
 
 ## Optional

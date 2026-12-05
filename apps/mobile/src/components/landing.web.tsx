@@ -246,7 +246,7 @@ export function Landing() {
         <div className={styles.heroText}>
           <p className={styles.badge}>
             <span className={styles.badgeDot} aria-hidden />
-            Free for iPhone &amp; Android · no app store
+            Free for iPhone &amp; Android
           </p>
           <h1 className={styles.h1}>Every rupee, sorted on its own.</h1>
           <p className={styles.lede}>
@@ -558,7 +558,7 @@ export function InstallPage() {
         <PageHead
           id="install-title"
           title="Get Gullak on your phone"
-          lede="No app store. iPhone installs it from Safari in three taps; Android gets the Gullak app straight from us."
+          lede="iPhone installs it from Safari in three taps; Android gets the Gullak app straight from us."
           side={<Mascot size={140} eager className={styles.sideMascot} />}
         />
         <section className={`${styles.installCard} ${styles.notAndroid}`} aria-labelledby="install-iphone">

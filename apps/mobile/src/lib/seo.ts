@@ -42,13 +42,13 @@ export const PAGES: Record<PageKey, { path: string; title: string; description: 
     path: '/faq',
     title: 'Gullak FAQ: privacy, banks, Android and installing',
     description:
-      'Does Gullak read personal messages? Which banks work? Is there an Android app? Why is it not in the App Store? Short answers.',
+      'Does Gullak read personal messages? Which banks work? Is there an Android app? Short answers.',
   },
   install: {
     path: '/install',
     title: 'Install Gullak on iPhone or Android',
     description:
-      'No app store. iPhone: open Gullak in Safari, tap Share, Add to Home Screen. Android: download the Gullak app and turn on bank SMS.',
+      'iPhone: open Gullak in Safari, tap Share, Add to Home Screen. Android: download the Gullak app and turn on bank SMS.',
   },
   privacy: {
     path: '/privacy',
@@ -135,11 +135,7 @@ export const FAQS = [
   },
   {
     q: 'Is it on Android?',
-    a: 'Yes. Download the Gullak app from this site (it isn’t on the Play Store). It reads bank SMS on your phone and records each payment within seconds, even with the app closed.',
-  },
-  {
-    q: 'Why isn’t it on the App Store or Play Store?',
-    a: 'It doesn’t need to be. On iPhone, Gullak installs straight from Safari (Share, then Add to Home Screen) and updates itself. On Android, you download the Gullak app from this site, and it tells you when a new version is out.',
+    a: 'Yes. Download the Gullak app from this site. It reads bank SMS on your phone and records each payment within seconds, even with the app closed.',
   },
   {
     q: 'What about UPI Lite and cash?',
