@@ -11,6 +11,18 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 const ICON = '/mascot-192.png';
+// A bank SMS Gullak couldn't read arrives inside its notification (the server keeps no SMS text). It is kept
+// on this phone only, in this bucket, for the "Not recognised" list and Add. Must match src/lib/local-sms.ts.
+const UNREAD_CACHE = 'gullak-unread-sms';
+
+function keepUnread(sms) {
+  if (!sms || !sms.id || !sms.body) return Promise.resolve();
+  const item = { id: sms.id, body: sms.body, received_at: sms.received_at || new Date().toISOString(), status: 'unrecognised', reason: sms.reason || null };
+  return caches
+    .open(UNREAD_CACHE)
+    .then((c) => c.put('/__unread-sms/' + encodeURIComponent(sms.id), new Response(JSON.stringify(item))))
+    .catch(() => {});
+}
 const BADGE = '/badge-96.png';
 
 function parse(event) {
@@ -24,7 +36,7 @@ function parse(event) {
 self.addEventListener('push', (event) => {
   const data = parse(event);
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    keepUnread(data.kind === 'unread-sms' && data.sms).then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true })).then((list) => {
       const visible = list.some((c) => c.visibilityState === 'visible');
       // Tell open windows: reload data, and (if on screen) show the in-app banner.
       list.forEach((c) => {

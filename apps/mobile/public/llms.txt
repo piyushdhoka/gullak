@@ -1,6 +1,6 @@
 # Gullak
 
-> Gullak is a free expense tracker for people in India. It reads the SMS your bank already sends (forwarded by an iPhone Shortcut) and turns each one into a sorted, totalled expense, so there is nothing to type. No bank login. It installs from Safari on iPhone as a Home Screen app; an Android app is planned but not released.
+> Gullak is a free expense tracker for people in India. It reads the SMS your bank already sends (forwarded by an iPhone Shortcut, or read on the phone by the Android app) and turns each one into a sorted, totalled expense, so there is nothing to type. SMS text is never stored. No bank login. It installs from Safari on iPhone as a Home Screen app; Android gets an app downloaded from the website.
 
 Made by [Piyush Dhoka](https://piyush.sparkstudio.co.in/), [Vedant Pandhare](https://vedant.sparkstudio.co.in/) and [Aadarsh Pathre](https://aadarsh.sparkstudio.co.in/).
 

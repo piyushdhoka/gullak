@@ -1,7 +1,7 @@
 // Search/share metadata for the public website. Pure data and helpers (no React, no browser APIs):
 // route files use pageMetadata() in generateMetadata(), the landing pages use the JSON-LD builders.
-// Facts here must match the page copy: Gullak reads bank SMS forwarded by an iPhone Shortcut, there is no bank
-// login, it is free, and Android is not released yet.
+// Facts here must match the page copy: Gullak reads bank SMS forwarded by an iPhone Shortcut or read by the
+// Android app on the phone, never stores SMS text, there is no bank login, and it is free.
 
 import type { Metadata } from 'expo-router/server';
 
@@ -16,9 +16,9 @@ export const OG_IMAGE = {
 };
 
 export const SITE_DESCRIPTION =
-  'Gullak turns the SMS your bank already sends into sorted expenses. Pay with GPay, PhonePe or a card and it is recorded automatically. No bank login, free, installs from Safari on iPhone.';
+  'Gullak turns the SMS your bank already sends into sorted expenses. Pay with GPay, PhonePe or a card and it is recorded automatically. No bank login, SMS never stored, free on iPhone and Android.';
 
-export type PageKey = 'home' | 'how-it-works' | 'features' | 'faq' | 'install';
+export type PageKey = 'home' | 'how-it-works' | 'features' | 'faq' | 'install' | 'privacy';
 
 export const PAGES: Record<PageKey, { path: string; title: string; description: string }> = {
   home: {
@@ -30,7 +30,7 @@ export const PAGES: Record<PageKey, { path: string; title: string; description: 
     path: '/how-it-works',
     title: 'How Gullak works: bank SMS to sorted expenses',
     description:
-      'You pay, your bank sends its usual SMS, your iPhone forwards it with a Shortcuts automation, and Gullak sorts the amount, payee and category for you.',
+      'You pay, your bank sends its usual SMS, your phone passes it on (the Android app reads it on the phone; on iPhone a Shortcut forwards it), and Gullak sorts the amount, payee and category for you.',
   },
   features: {
     path: '/features',
@@ -46,9 +46,15 @@ export const PAGES: Record<PageKey, { path: string; title: string; description: 
   },
   install: {
     path: '/install',
-    title: 'Install Gullak on your iPhone from Safari',
+    title: 'Install Gullak on iPhone or Android',
     description:
-      'No App Store and no download. Open Gullak in Safari, tap Share, Add to Home Screen, and create your account. It updates itself.',
+      'No app store. iPhone: open Gullak in Safari, tap Share, Add to Home Screen. Android: download the Gullak app and turn on bank SMS.',
+  },
+  privacy: {
+    path: '/privacy',
+    title: 'Privacy policy · Gullak never stores your SMS',
+    description:
+      'Gullak keeps the payment an SMS describes, never the SMS. On Android the SMS is read on your phone. Open source, no ads, no trackers.',
   },
 };
 
@@ -105,8 +111,8 @@ export function appMetadata(title: string): Metadata {
 export const STEPS = [
   { title: 'You pay', text: 'GPay, PhonePe, a card, anything. Your bank sends its usual SMS a moment later.' },
   {
-    title: 'Your iPhone passes it on',
-    text: 'A Shortcuts automation forwards the message to Gullak. It runs on its own: no tap, no app to open.',
+    title: 'Your phone passes it on',
+    text: 'On Android, the Gullak app reads the bank SMS on your phone, even when it’s closed. On iPhone, a Shortcuts automation forwards it. Either way: no tap, no app to open.',
   },
   {
     title: 'Gullak sorts it',
@@ -116,17 +122,24 @@ export const STEPS = [
 
 export const FAQS = [
   {
+    q: 'What is Gullak?',
+    a: 'A free expense tracker for India. Your bank already texts you after every payment; Gullak turns that SMS into a sorted, totalled expense, with budgets, savings jars and Gullu, a chat that answers questions about your spending. No bank login, nothing to type.',
+  },
+  {
     q: 'Does Gullak read my personal messages?',
-    a: 'Your iPhone forwards incoming messages, and Gullak keeps only the ones that look like bank or payment SMS. Everything else is dropped immediately, without being saved.',
+    a: 'No. Gullak never stores the text of any SMS. On Android the app reads only bank senders, on your phone, and sends just the payment. On iPhone your Shortcut forwards messages; personal ones are dropped at once and bank ones become a payment, with the SMS itself not saved.',
   },
   {
     q: 'Which banks and apps does it work with?',
-    a: 'Any UPI app (GPay, PhonePe, Paytm, CRED, BHIM) and cards, because it reads the SMS your bank sends. HDFC, SBI, ICICI, Axis, Kotak, Yes, IDFC FIRST and more are supported. If a message isn’t understood, it’s kept aside so nothing is lost.',
+    a: 'Any UPI app (GPay, PhonePe, Paytm, CRED, BHIM) and cards, because it reads the SMS your bank sends. HDFC, SBI, ICICI, Axis, Kotak, Yes, IDFC FIRST and more are supported. If a bank SMS isn’t understood, you get it back on your phone to add by hand, so nothing is lost.',
   },
-  { q: 'Is it on Android?', a: 'Not yet. The iPhone version is first. Android can read bank SMS directly, so it’s next.' },
   {
-    q: 'Why isn’t it in the App Store?',
-    a: 'Gullak installs straight from Safari: open this site on your iPhone, tap Share, then Add to Home Screen. It updates itself and never expires.',
+    q: 'Is it on Android?',
+    a: 'Yes. Download the Gullak app from this site (it isn’t on the Play Store). It reads bank SMS on your phone and records each payment within seconds, even with the app closed.',
+  },
+  {
+    q: 'Why isn’t it on the App Store or Play Store?',
+    a: 'It doesn’t need to be. On iPhone, Gullak installs straight from Safari (Share, then Add to Home Screen) and updates itself. On Android, you download the Gullak app from this site, and it tells you when a new version is out.',
   },
   {
     q: 'What about UPI Lite and cash?',
@@ -154,7 +167,7 @@ export function webApplicationLd() {
     description: SITE_DESCRIPTION,
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'iOS, Web',
-    browserRequirements: 'Safari on iPhone (installs to the Home Screen)',
+    browserRequirements: 'Safari on iPhone (installs to the Home Screen); Android app downloaded from the website',
     inLanguage: 'en-IN',
     image: OG_IMAGE.url,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },

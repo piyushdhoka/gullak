@@ -191,13 +191,38 @@ function titleCase(s: string) {
     .trim();
 }
 
+/**
+ * The few things categorising needs from the SMS wording besides payee and VPA. The Android app works these
+ * out on the phone and sends only the flags, so the SMS text itself never has to leave it.
+ */
+export interface SmsHints {
+  /** Says refund, reversal or reversed. */
+  refund: boolean;
+  /** UPI person-to-account (`UPI/P2A/`). */
+  p2a: boolean;
+  /** UPI person-to-merchant (`UPI/P2M/`). */
+  p2m: boolean;
+}
+
+export function smsHints(text: string): SmsHints {
+  return {
+    refund: /\b(refund|reversal|reversed)\b/i.test(text),
+    p2a: /\bUPI\/P2A\//i.test(text),
+    p2m: /\bUPI\/P2M\//i.test(text),
+  };
+}
+
 export interface CategorizeInput {
   direction: Direction;
   channel: Channel;
   payee: string | null;
   vpa: string | null;
-  text: string;
+  /** The SMS, when the caller has it. Otherwise `hints`. */
+  text?: string;
+  hints?: SmsHints;
 }
+
+const hintsOf = (input: CategorizeInput): SmsHints => input.hints ?? smsHints(input.text ?? '');
 
 /**
  * Where a category came from:
@@ -225,8 +250,9 @@ export function categorize(input: CategorizeInput, ownerRule?: string | null): C
   const rule = ownerRule?.trim();
   if (rule) return { category: rule, merchant, source: 'user' };
 
+  const hints = hintsOf(input);
   if (input.direction === 'credit') {
-    if (/\b(refund|reversal|reversed)\b/i.test(input.text)) return { category: 'Refund', merchant, source: 'heuristic' };
+    if (hints.refund) return { category: 'Refund', merchant, source: 'heuristic' };
     return { category: 'Income', merchant, source: 'heuristic' };
   }
 
@@ -236,11 +262,11 @@ export function categorize(input: CategorizeInput, ownerRule?: string | null): C
   const keyword = opaque ? null : keywordCategory(input.payee ?? input.vpa?.split('@')[0] ?? null);
   if (keyword) return { category: keyword, merchant, source: 'heuristic' };
 
-  if (/\bUPI\/P2A\//i.test(input.text) || isMobileVpa(input.vpa)) {
+  if (hints.p2a || isMobileVpa(input.vpa)) {
     return { category: 'Transfers', merchant, source: 'heuristic' };
   }
   const local = input.vpa?.split('@')[0] ?? '';
-  const merchantPayment = /\bUPI\/P2M\//i.test(input.text);
+  const merchantPayment = hints.p2m;
   if (
     !merchantPayment &&
     !opaque &&
@@ -299,7 +325,7 @@ export function explainCategory(
   if (current.source === 'model') return { reason: `Gullak’s AI picked ${current.category} for ${name}.`, alternatives };
 
   if (input.direction === 'credit') {
-    return /\b(refund|reversal|reversed)\b/i.test(input.text)
+    return hintsOf(input).refund
       ? { reason: 'Money came back and the SMS says refund or reversal.', alternatives }
       : { reason: 'Money came in, so it counts as income.', alternatives };
   }

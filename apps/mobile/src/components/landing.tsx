@@ -7,3 +7,4 @@ export const HowItWorksPage = Landing;
 export const FeaturesPage = Landing;
 export const FaqPage = Landing;
 export const InstallPage = Landing;
+export const PrivacyPage = Landing;

@@ -4,7 +4,10 @@ import {
   formatPush,
   isBankSender,
   normaliseReceivedAt,
+  parseCapture,
   processCapture,
+  processParsed,
+  validateCapture,
   type IngestDeps,
   type NewTransaction,
 } from '../src/ingest-core.ts';
@@ -197,9 +200,76 @@ describe('isBankSender', () => {
       expect(isBankSender(id)).toBe(true);
     }
   });
-  it('rejects phone numbers, short codes and names', () => {
-    for (const id of ['+919876543210', '9876543210', '56767', 'Mom', 'HDFCBK', 'VM-', 'A-HDFCBK', '']) {
+  it('accepts IDs some phones show without the prefix, and bank short codes', () => {
+    for (const id of ['HDFCBK', 'AXISBK', '56767', '575758']) expect(isBankSender(id)).toBe(true);
+  });
+  it('rejects phone numbers and names', () => {
+    for (const id of ['+919876543210', '9876543210', '+91 98765 43210', 'Mom', 'Rahul', 'VM-', 'A-HDFCBK', '1234', '']) {
       expect(isBankSender(id)).toBe(false);
     }
+  });
+});
+
+describe('never storing SMS text', () => {
+  const NO_REF = 'Rs.120.00 debited from A/c XX1234 at CHAI POINT on 21-11-26. -Axis Bank';
+
+  it('stores no SMS text anywhere, even for a saved payment', async () => {
+    const { deps } = fakeDeps();
+    await processCapture(deps, { userId: 'u1', text: HDFC, now: NOW });
+    const stored = JSON.stringify([vi.mocked(deps.insertSms).mock.calls, vi.mocked(deps.updateSms).mock.calls, vi.mocked(deps.insertTransaction).mock.calls]);
+    expect(stored).not.toContain('HDFC Bank A/C');
+    expect(vi.mocked(deps.insertSms).mock.calls[0][0]).toEqual({ user_id: 'u1', received_at: NOW.toISOString() });
+  });
+
+  it('sends an unreadable bank SMS only to its owner, inside the notification', async () => {
+    const { deps, sms, txns, pushes } = fakeDeps();
+    const text = 'Your A/c XX1234 has been debited for an e-mandate. -HDFC Bank';
+    const r = await processCapture(deps, { userId: 'u1', text, now: NOW });
+    expect(r.status).toBe('unrecognised');
+    expect(txns.size).toBe(0);
+    expect(sms['sms-1'].status).toBe('unrecognised');
+    expect(pushes[0]).toMatchObject({ kind: 'unread-sms', url: '/add?sms=sms-1', sms: { id: 'sms-1', body: text } });
+  });
+
+  it('keeps two identical SMS without a reference at different times as two payments', async () => {
+    const { deps, txns } = fakeDeps();
+    await processCapture(deps, { userId: 'u1', text: NO_REF, receivedAt: '2026-11-21T09:00:00Z', now: NOW });
+    await processCapture(deps, { userId: 'u1', text: NO_REF, receivedAt: '2026-11-21T09:40:00Z', now: NOW });
+    expect(txns.size).toBe(2);
+    // ...but the same SMS sent twice (a retry) stays one.
+    await processCapture(deps, { userId: 'u1', text: NO_REF, receivedAt: '2026-11-21T09:40:00Z', now: NOW });
+    expect(txns.size).toBe(2);
+  });
+});
+
+describe('payments read on the phone (Android)', () => {
+  it('parses on the phone into fields only, and the server saves them', async () => {
+    const r = await parseCapture(HDFC, '2026-11-21T09:59:00.000Z');
+    if (r.status !== 'ready') throw new Error('not parsed');
+    expect(JSON.stringify(r.capture)).not.toContain('HDFC Bank A/C');
+    const wire = validateCapture(JSON.parse(JSON.stringify(r.capture)));
+    expect(wire).toEqual(r.capture);
+
+    const { deps, txns } = fakeDeps();
+    const saved = await processParsed(deps, { userId: 'u1', capture: wire!, now: NOW, trustDate: true });
+    expect(saved.status).toBe('saved');
+    expect([...txns.values()][0]).toMatchObject({ amount: 250, category: 'Food', payee_key: expect.any(String), dedupe_key: 'upi:528461234567:debit' });
+  });
+
+  it('rejects payloads it cannot trust', () => {
+    const ok = { amount: 10, direction: 'debit', received_at: NOW.toISOString(), fingerprint: 'a'.repeat(64) };
+    expect(validateCapture(ok)).not.toBeNull();
+    for (const bad of [{ ...ok, amount: -1 }, { ...ok, amount: '10' }, { ...ok, direction: 'up' }, { ...ok, fingerprint: 'x' }, null, 'sms']) {
+      expect(validateCapture(bad)).toBeNull();
+    }
+  });
+
+  it('keeps the phone date for old SMS and does not buzz for them', async () => {
+    const r = await parseCapture(HDFC, '2026-11-10T09:00:00.000Z');
+    if (r.status !== 'ready') throw new Error('not parsed');
+    const { deps, txns, pushes } = fakeDeps();
+    await processParsed(deps, { userId: 'u1', capture: r.capture, now: NOW, trustDate: true });
+    expect([...txns.values()][0].occurred_at).toBe('2026-11-10T09:00:00.000Z');
+    expect(pushes).toHaveLength(0);
   });
 });

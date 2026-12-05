@@ -32,7 +32,8 @@ export type PushKind =
   | 'daily-diary'
   | 'jar-milestone'
   | 'subscription-due'
-  | 'import-done';
+  | 'import-done'
+  | 'unread-sms';
 
 /** A PushPayload plus the extras the service worker knows how to render. Every extra is optional. */
 export interface RichPush extends PushPayload {
@@ -46,6 +47,11 @@ export interface RichPush extends PushPayload {
   renotify?: boolean;
   /** Vibration pattern in ms. */
   vibrate?: number[];
+  /**
+   * A bank SMS Gullak couldn't read, for its owner only. It travels inside this (end-to-end encrypted)
+   * notification and is never stored; tapping hands it to Add on the phone.
+   */
+  sms?: { id: string; body: string; received_at: string; reason: string | null };
 }
 
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -318,5 +324,20 @@ export function importPush(saved: number, review: number): RichPush {
     url: review ? '/review' : '/',
     tag: 'import',
     actions: review ? [{ action: 'review', title: 'Sort payees', url: '/review' }] : undefined,
+  };
+}
+
+/** A bank SMS the parser couldn't read. The SMS rides along in the notification only; Add opens with it filled in. */
+export function unreadSmsPush(sms: { id: string; body: string; received_at: string; reason: string | null }): RichPush {
+  const body = sms.body.slice(0, 1500);
+  const preview = body.replace(/\s+/g, ' ').trim();
+  return {
+    kind: 'unread-sms',
+    title: 'A bank SMS Gullak couldn’t read 🧐',
+    body: `Tap to add it yourself: “${preview.length > 110 ? `${preview.slice(0, 107)}…` : preview}”`,
+    url: `/add?sms=${encodeURIComponent(sms.id)}`,
+    tag: `unread-${sms.id}`,
+    sms: { ...sms, body },
+    requireInteraction: true,
   };
 }

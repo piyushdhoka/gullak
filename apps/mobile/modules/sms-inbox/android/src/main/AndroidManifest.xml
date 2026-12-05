@@ -1,3 +1,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.READ_SMS" />
+  <uses-permission android:name="android.permission.RECEIVE_SMS" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+  <application>
+    <!-- A new SMS arrived, even with Gullak closed. Only bank-shaped senders start the sync. -->
+    <receiver
+      android:name="expo.modules.smsinbox.SmsReceiver"
+      android:exported="true"
+      android:permission="android.permission.BROADCAST_SMS">
+      <intent-filter>
+        <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+      </intent-filter>
+    </receiver>
+    <!-- Runs the JavaScript sync (src/lib/sms-task.ts) without opening the app. -->
+    <service android:name="expo.modules.smsinbox.SmsSyncService" android:exported="false" />
+  </application>
 </manifest>

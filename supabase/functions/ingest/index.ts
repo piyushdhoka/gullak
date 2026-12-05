@@ -4,18 +4,26 @@
 //                                  (via https://gullak.sparkstudio.co.in/ingest/<capture key>)
 //                                  body: { "text": "...", "received_at": "..." }  or the raw SMS as text
 //   Android app                    POST /functions/v1/ingest   Authorization: Bearer <user JWT>
-//                                  body: { "messages": [{ "text", "received_at" }, ...], "backfill": false }
+//                                  body: { "captures": [ParsedCapture, ...] }   (read on the phone: no SMS text)
 //   App "Send test SMS" button     POST /functions/v1/ingest   Authorization: Bearer <user JWT>
 //                                  body: { "text": "...", "test": true }
 //
 // Deployed with JWT verification off: authentication is the capture key or the user's own JWT.
+// SMS text is never stored: the iPhone's text is read in memory, Android sends only the parsed payment.
 // Parsing and categorising live in packages/core (shared with the Android app and the tests).
 // Categories: the owner's saved choice, then the hand-built rules in packages/core, then (for readable
 // names only, when GEMINI_API_KEY is set) Gemini Decision 1 at ≥60% probability; otherwise → Review.
 
 import { decisionClassifier } from '../../../packages/core/src/decision.ts';
-import { processCapture, sha256Hex, type CaptureResult, type IngestDeps } from '../../../packages/core/src/ingest-core.ts';
-import { importPush } from '../../../packages/core/src/push-voice.ts';
+import {
+  processCapture,
+  processParsed,
+  sha256Hex,
+  validateCapture,
+  type CaptureResult,
+  type IngestDeps,
+  type ParsedCapture,
+} from '../../../packages/core/src/ingest-core.ts';
 import { admin, CORS, json, notifyUser } from '../_shared/server.ts';
 
 const MAX_BODY = 512 * 1024;
@@ -69,23 +77,29 @@ function toMessage(v: unknown): Message | null {
   return { text, receivedAt: typeof at === 'string' || typeof at === 'number' ? String(at) : null };
 }
 
-async function readBody(req: Request): Promise<{ messages: Message[]; batch: boolean; backfill: boolean; test: boolean }> {
+interface Body {
+  /** iPhone Shortcut / test button: one SMS text. */
+  message: Message | null;
+  /** Android: payments parsed on the phone. */
+  captures: ParsedCapture[] | null;
+  test: boolean;
+}
+
+async function readBody(req: Request): Promise<Body> {
   const raw = (await req.text()).slice(0, MAX_BODY);
   try {
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed?.messages)) {
+    if (Array.isArray(parsed?.captures)) {
       return {
-        messages: parsed.messages.slice(0, MAX_BATCH).map(toMessage).filter((m: Message | null): m is Message => !!m),
-        batch: true,
-        backfill: parsed.backfill === true,
+        message: null,
+        captures: parsed.captures.slice(0, MAX_BATCH).map(validateCapture).filter((c: ParsedCapture | null): c is ParsedCapture => !!c),
         test: false,
       };
     }
-    const one = toMessage(parsed);
-    return { messages: one ? [one] : [], batch: false, backfill: false, test: parsed?.test === true };
+    return { message: toMessage(parsed), captures: null, test: parsed?.test === true };
   } catch {
     // plain text body: the SMS itself
-    return { messages: raw.trim() ? [{ text: raw, receivedAt: null }] : [], batch: false, backfill: false, test: false };
+    return { message: raw.trim() ? { text: raw, receivedAt: null } : null, captures: null, test: false };
   }
 }
 
@@ -96,6 +110,7 @@ function makeDeps(origin: Origin, quiet: boolean): IngestDeps {
   return {
     classify,
     async insertSms(row) {
+      // Only when it came and (below) what happened to it: never the SMS text.
       const { data, error } = await admin.from('sms_inbox').insert({ ...row, origin }).select('id').single();
       if (error) throw error;
       return data.id;
@@ -133,52 +148,38 @@ Deno.serve(async (req) => {
   const who = await resolveUser(req);
   if (!who) return json(401, { error: 'Missing or invalid capture key' });
 
-  const { messages, batch, backfill, test } = await readBody(req);
-  if (!messages.length) return json(400, { error: 'Empty message' });
-
-  const origin: Origin = who.via === 'key' ? 'shortcut' : test ? 'test' : 'android';
-  const deps = makeDeps(origin, backfill);
+  const { message, captures, test } = await readBody(req);
 
   try {
-    if (!batch) {
-      const [m] = messages;
-      return json(200, await processCapture(deps, { userId: who.userId, text: m.text, receivedAt: m.receivedAt }));
+    if (captures) {
+      // Android: payments already read on the phone. Only a signed-in user may send these.
+      if (who.via !== 'token') return json(403, { error: 'Sign in to send payments' });
+      const deps = makeDeps('android', false);
+      const results: CaptureResult[] = [];
+      for (const capture of captures) {
+        try {
+          results.push(await processParsed(deps, { userId: who.userId, capture, trustDate: true }));
+        } catch (err) {
+          console.error('capture failed', err);
+          results.push({ status: 'unrecognised', reason: 'could not save' });
+        }
+      }
+      return json(200, {
+        saved: results.filter((r) => r.status === 'saved').length,
+        duplicate: results.filter((r) => r.status === 'duplicate').length,
+        failed: results.filter((r) => r.status === 'unrecognised').length,
+        results,
+      });
     }
 
-    // Old messages (backfill) keep their own dates; live ones must be recent, as on the iPhone path.
-    const results: CaptureResult[] = [];
-    for (const m of messages) {
-      const receivedAt = backfill && m.receivedAt ? backfillDate(m.receivedAt) : m.receivedAt;
-      const now = backfill && receivedAt ? new Date(receivedAt) : undefined;
-      try {
-        results.push(await processCapture(deps, { userId: who.userId, text: m.text, receivedAt, now }));
-      } catch (err) {
-        console.error('batch item failed', err);
-        results.push({ status: 'unrecognised', reason: 'could not save' });
-      }
-    }
-    const saved = results.filter((r) => r.status === 'saved').length;
-    if (backfill && saved > 0) {
-      const newPayees = results.filter((r) => r.status === 'saved' && r.transaction?.category_source === 'unknown').length;
-      await notifyUser(who.userId, importPush(saved, newPayees)).catch(() => {});
-    }
-    return json(200, {
-      saved,
-      duplicate: results.filter((r) => r.status === 'duplicate').length,
-      ignored: results.filter((r) => r.status === 'ignored').length,
-      unrecognised: results.filter((r) => r.status === 'unrecognised').length,
-      results,
-    });
+    if (!message) return json(400, { error: 'Empty message' });
+    const origin: Origin = who.via === 'key' ? 'shortcut' : test ? 'test' : 'android';
+    const result = await processCapture(makeDeps(origin, false), { userId: who.userId, text: message.text, receivedAt: message.receivedAt });
+    // Counts only, never the text: shows in the function logs if real bank SMS are being filtered out.
+    if (result.status !== 'saved') console.info(`capture ${origin}: ${result.status}${'reason' in result ? ` (${result.reason})` : ''}`);
+    return json(200, result);
   } catch (err) {
     console.error('ingest failed', err);
     return json(500, { error: 'Could not save this message' });
   }
 });
-
-/** Imported SMS may be up to 2 years old; anything else falls back to "now". */
-function backfillDate(value: string): string | null {
-  const d = new Date(/^\d+$/.test(value) ? Number(value) : value);
-  const t = d.getTime();
-  if (Number.isNaN(t) || t > Date.now() + 5 * 60_000 || t < Date.now() - 2 * 365 * 86_400_000) return null;
-  return d.toISOString();
-}

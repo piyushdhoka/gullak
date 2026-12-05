@@ -13,3 +13,8 @@ android {
     versionName '0.1.0'
   }
 }
+
+dependencies {
+  // HeadlessJsTaskService: runs the SMS sync while the app is closed. Version comes from the app's React Native.
+  implementation 'com.facebook.react:react-android'
+}

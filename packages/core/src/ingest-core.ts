@@ -1,9 +1,9 @@
 // The capture pipeline, independent of the database and HTTP layer so it can be unit-tested.
 // The Supabase ingest function wires these deps to Postgres and push notifications.
 
-import { categorize, isCategory, isOpaquePayee, type CategorySource } from './categorize.ts';
-import { parseSms, type Channel, type Direction } from './parse-sms.ts';
-import { paymentPush, type RichPush } from './push-voice.ts';
+import { categorize, isCategory, isOpaquePayee, smsHints, type CategorySource, type SmsHints } from './categorize.ts';
+import { parseSms, payeeKeyOf, type Channel, type Direction } from './parse-sms.ts';
+import { paymentPush, unreadSmsPush, type RichPush } from './push-voice.ts';
 
 export type SmsStatus = 'parsed' | 'duplicate' | 'ignored' | 'unrecognised';
 
@@ -37,7 +37,6 @@ export interface ClassifyInput {
   payee: string | null;
   vpa: string | null;
   direction: Direction;
-  text: string;
 }
 
 export interface ClassifyResult {
@@ -50,7 +49,8 @@ export interface ClassifyResult {
 export const MODEL_MIN_CONFIDENCE = 0.6;
 
 export interface IngestDeps {
-  insertSms(row: { user_id: string; body: string; received_at: string }): Promise<string>;
+  /** One row per bank SMS: when it came and what happened to it. Never the SMS text. */
+  insertSms(row: { user_id: string; received_at: string }): Promise<string>;
   updateSms(id: string, patch: { status: SmsStatus; reason: string | null }): Promise<void>;
   getPayeeRule(userId: string, payeeKey: string): Promise<string | null>;
   /**
@@ -82,18 +82,24 @@ const MAX_SMS_LENGTH = 2000;
 // The Shortcut forwards every incoming message. Anything that doesn't look like a bank or
 // payment message (personal chats, OTP-less notifications) is dropped without being stored.
 const FINANCIAL =
-  /(?:rs\.?|inr|₹)\s*[\d,]+|\b(debited|credited|a\/c|acct|account|upi|neft|imps|rtgs|card|txn|transaction|withdrawn|spent|refund)\b/i;
+  /(?:rs\.?|inr|₹)\s*[\d,]+|\b(debited|credited|debit|credit|a\/c|acct|account|upi|neft|imps|rtgs|card|txn|transaction|withdrawn|spent|refund|paid|purchase)\b/i;
 
 export function looksFinancial(text: string): boolean {
   return FINANCIAL.test(text);
 }
 
 /**
- * Banks and merchants send from registered sender IDs ("VM-HDFCBK", "AD-AXISBK-S"); people send from phone
- * numbers. The Android app only reads and forwards SMS from IDs of this shape.
+ * Banks and merchants send from registered sender IDs ("VM-HDFCBK", "AD-AXISBK-S"; some phones drop the
+ * prefix and show "HDFCBK") or short codes ("56767"); people send from phone numbers (or a saved name). The Android app only
+ * reads SMS from senders of this shape, so personal chats are never read.
  */
 export function isBankSender(address: string): boolean {
-  return /^[A-Z]{2}-[A-Z0-9]{3,9}(-[A-Z])?$/i.test(address.trim());
+  const id = address.trim().toUpperCase();
+  if (/^\+?\d{7,}$/.test(id.replace(/[\s-]/g, ''))) return false;
+  if (/^\d{5,6}$/.test(id)) return true;
+  // Bare IDs are the 6-character DLT header ("HDFCBK"), so short names like "Mom" never match.
+  if (/^[A-Z0-9]{6}$/.test(id)) return /[A-Z]/.test(id);
+  return /^[A-Z]{2}-[A-Z0-9]{3,9}(?:-[A-Z])?$/.test(id);
 }
 
 export async function sha256Hex(text: string): Promise<string> {
@@ -131,31 +137,129 @@ export function formatPush(txn: NewTransaction, id: string): RichPush {
   });
 }
 
-export async function processCapture(deps: IngestDeps, input: CaptureInput): Promise<CaptureResult> {
-  const now = input.now ?? new Date();
-  const text = (input.text ?? '').slice(0, MAX_SMS_LENGTH);
-  const receivedAt = normaliseReceivedAt(input.receivedAt, now);
+/**
+ * A bank SMS boiled down to the payment it describes. The Android app builds this on the phone and sends only
+ * this, never the SMS text. The iPhone path builds it on the server from the Shortcut's text, in memory.
+ */
+export interface ParsedCapture {
+  amount: number;
+  direction: Direction;
+  payee: string | null;
+  vpa: string | null;
+  bank: string | null;
+  account: string | null;
+  upi_ref: string | null;
+  channel: Channel;
+  /** When the phone received the SMS (ISO time). */
+  received_at: string;
+  /** One-way hash of the SMS and the minute it arrived, for spotting the same SMS twice. */
+  fingerprint: string;
+  hints: SmsHints;
+}
 
-  if (!looksFinancial(text)) return { status: 'ignored', reason: 'not a bank message (not stored)' };
+export type PhoneParse =
+  | { status: 'ready'; capture: ParsedCapture }
+  | { status: 'ignored' | 'unrecognised'; reason: string };
 
-  // Keep the raw bank SMS first, so nothing financial is ever lost.
-  const smsId = await deps.insertSms({ user_id: input.userId, body: text, received_at: receivedAt });
+/** sha256 of the SMS (spacing and case ignored) plus the minute it arrived: two identical SMS at different times stay two. */
+export async function smsFingerprint(text: string, receivedAt: string): Promise<string> {
+  const norm = text.replace(/\s+/g, ' ').trim().toLowerCase();
+  return sha256Hex(`${norm}|${receivedAt.slice(0, 16)}`);
+}
 
+/** Reads one SMS where it is (the phone, or the ingest function's memory). The text is not kept in the result. */
+export async function parseCapture(rawText: string, receivedAt: string): Promise<PhoneParse> {
+  const text = (rawText ?? '').slice(0, MAX_SMS_LENGTH);
+  if (!looksFinancial(text)) return { status: 'ignored', reason: 'not a bank message' };
   const parsed = parseSms(text);
-  if (parsed.kind !== 'transaction') {
-    await deps.updateSms(smsId, { status: parsed.kind, reason: parsed.reason });
-    return { status: parsed.kind, reason: parsed.reason };
-  }
-
+  if (parsed.kind !== 'transaction') return { status: parsed.kind, reason: parsed.reason };
   const t = parsed.txn;
-  const rule = t.payeeKey ? await deps.getPayeeRule(input.userId, t.payeeKey) : null;
-  const guess = categorize({ direction: t.direction, channel: t.channel, payee: t.payee, vpa: t.vpa, text }, rule);
+  return {
+    status: 'ready',
+    capture: {
+      amount: t.amount,
+      direction: t.direction,
+      payee: t.payee,
+      vpa: t.vpa,
+      bank: t.bank,
+      account: t.account,
+      upi_ref: t.upiRef,
+      channel: t.channel,
+      received_at: receivedAt,
+      fingerprint: await smsFingerprint(text, receivedAt),
+      hints: smsHints(text),
+    },
+  };
+}
+
+const CHANNELS: readonly Channel[] = ['upi', 'card', 'netbanking', 'atm', 'other'];
+const str = (v: unknown, max: number): string | null =>
+  typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null;
+
+/** Checks a ParsedCapture that came over the network. Null when it can't be trusted. */
+export function validateCapture(v: unknown): ParsedCapture | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  const amount = typeof o.amount === 'number' ? o.amount : NaN;
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1e9) return null;
+  if (o.direction !== 'debit' && o.direction !== 'credit') return null;
+  const channel = CHANNELS.includes(o.channel as Channel) ? (o.channel as Channel) : 'other';
+  const fingerprint = typeof o.fingerprint === 'string' && /^[0-9a-f]{64}$/.test(o.fingerprint) ? o.fingerprint : null;
+  const receivedAt = str(o.received_at, 40);
+  if (!fingerprint || !receivedAt) return null;
+  const h = (o.hints ?? {}) as Record<string, unknown>;
+  return {
+    amount: Math.round(amount * 100) / 100,
+    direction: o.direction,
+    payee: str(o.payee, 120),
+    vpa: str(o.vpa, 120),
+    bank: str(o.bank, 60),
+    account: str(o.account, 8),
+    upi_ref: str(o.upi_ref, 40),
+    channel,
+    received_at: receivedAt,
+    fingerprint,
+    hints: { refund: h.refund === true, p2a: h.p2a === true, p2m: h.p2m === true },
+  };
+}
+
+export interface ParsedInput {
+  userId: string;
+  capture: ParsedCapture;
+  now?: Date;
+  minConfidence?: number;
+  /**
+   * The Android app reads SMS days later if it wasn't opened (and the phone blocked the receiver): keep the
+   * phone's date up to a year back instead of the 2-day window, and don't buzz for those old ones.
+   */
+  trustDate?: boolean;
+}
+
+const DAY_MS = 86_400_000;
+
+function trustedDate(value: string, now: Date): string | null {
+  const t = new Date(value).getTime();
+  if (Number.isNaN(t) || t > now.getTime() + 5 * 60_000 || t < now.getTime() - 400 * DAY_MS) return null;
+  return new Date(t).toISOString();
+}
+
+/** Saves a payment from a ParsedCapture: category, de-duplication, notification. No SMS text involved. */
+export async function processParsed(deps: IngestDeps, input: ParsedInput): Promise<CaptureResult> {
+  const now = input.now ?? new Date();
+  const c = input.capture;
+  const receivedAt = (input.trustDate && trustedDate(c.received_at, now)) || normaliseReceivedAt(c.received_at, now);
+  const old = now.getTime() - new Date(receivedAt).getTime() > 2 * DAY_MS;
+  const smsId = await deps.insertSms({ user_id: input.userId, received_at: receivedAt });
+
+  const payeeKey = payeeKeyOf(c.payee, c.vpa);
+  const rule = payeeKey ? await deps.getPayeeRule(input.userId, payeeKey) : null;
+  const guess = categorize({ direction: c.direction, channel: c.channel, payee: c.payee, vpa: c.vpa, hints: c.hints }, rule);
   const { merchant } = guess;
   let category: string = guess.category;
   let categorySource: CategorySource = guess.source;
-  if (guess.source === 'unknown' && deps.classify && !isOpaquePayee(t.payee, t.vpa)) {
+  if (guess.source === 'unknown' && deps.classify && !isOpaquePayee(c.payee, c.vpa)) {
     try {
-      const answer = await deps.classify({ payee: t.payee, vpa: t.vpa, direction: t.direction, text });
+      const answer = await deps.classify({ payee: c.payee, vpa: c.vpa, direction: c.direction });
       if (answer && isCategory(answer.category) && answer.confidence >= (input.minConfidence ?? MODEL_MIN_CONFIDENCE)) {
         category = answer.category;
         categorySource = 'model';
@@ -165,26 +269,24 @@ export async function processCapture(deps: IngestDeps, input: CaptureInput): Pro
     }
   }
 
-  const dedupeKey = t.upiRef
-    ? `upi:${t.upiRef}:${t.direction}`
-    : `sms:${await sha256Hex(text.replace(/\s+/g, ' ').trim().toLowerCase())}`;
+  const dedupeKey = c.upi_ref ? `upi:${c.upi_ref}:${c.direction}` : `sms:${c.fingerprint}`;
 
   const row: NewTransaction = {
     user_id: input.userId,
     sms_id: smsId,
     occurred_at: receivedAt,
-    amount: t.amount,
-    direction: t.direction,
-    payee: t.payee,
-    payee_key: t.payeeKey,
+    amount: c.amount,
+    direction: c.direction,
+    payee: c.payee,
+    payee_key: payeeKey,
     merchant,
-    vpa: t.vpa,
+    vpa: c.vpa,
     category,
     category_source: categorySource,
-    bank: t.bank,
-    account: t.account,
-    upi_ref: t.upiRef,
-    channel: t.channel,
+    bank: c.bank,
+    account: c.account,
+    upi_ref: c.upi_ref,
+    channel: c.channel,
     dedupe_key: dedupeKey,
   };
 
@@ -196,9 +298,38 @@ export async function processCapture(deps: IngestDeps, input: CaptureInput): Pro
 
   await deps.updateSms(smsId, { status: 'parsed', reason: null });
   try {
-    await deps.notify(input.userId, formatPush(row, id));
+    if (!old) await deps.notify(input.userId, formatPush(row, id));
   } catch {
     // A failed push must never lose the transaction.
   }
   return { status: 'saved', transactionId: id, transaction: row };
+}
+
+/**
+ * The iPhone path: the Shortcut sends the SMS text. It is read here in memory and never stored. A bank SMS
+ * Gullak can't read comes back to its owner only inside their own push notification (Web Push payloads are
+ * end-to-end encrypted), which opens Add with it filled in.
+ */
+export async function processCapture(deps: IngestDeps, input: CaptureInput): Promise<CaptureResult> {
+  const now = input.now ?? new Date();
+  const text = (input.text ?? '').slice(0, MAX_SMS_LENGTH);
+  const receivedAt = normaliseReceivedAt(input.receivedAt, now);
+
+  const parsed = await parseCapture(text, receivedAt);
+  if (parsed.status === 'ignored' && parsed.reason === 'not a bank message') {
+    return { status: 'ignored', reason: 'not a bank message (not stored)' };
+  }
+  if (parsed.status !== 'ready') {
+    const smsId = await deps.insertSms({ user_id: input.userId, received_at: receivedAt });
+    await deps.updateSms(smsId, { status: parsed.status, reason: parsed.reason });
+    if (parsed.status === 'unrecognised') {
+      try {
+        await deps.notify(input.userId, unreadSmsPush({ id: smsId, body: text, received_at: receivedAt, reason: parsed.reason }));
+      } catch {
+        // Nothing else to do: the SMS is not kept anywhere.
+      }
+    }
+    return { status: parsed.status, reason: parsed.reason };
+  }
+  return processParsed(deps, { userId: input.userId, capture: parsed.capture, now, minConfidence: input.minConfidence });
 }

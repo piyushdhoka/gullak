@@ -9,6 +9,8 @@ import { fullDate, signedMoney } from '@/lib/format';
 import { copyText, enablePush, getConfig, hasSubscription, isStandalone, pushState, type PushState } from '@/lib/push';
 import { friendly, ingestUrl, supabase } from '@/lib/api';
 import { askSmsPermission, hasSmsPermission, smsMark, smsSupported, startSms, syncSms, type SyncResult } from '@/lib/sms';
+import { askNotificationPermission, scheduleSafetyNet } from '@/lib/sms-task';
+import { APK_URL, useApkUpdate } from '@/lib/app-update';
 import { useClientValue } from '@/lib/use-client';
 import { Badge, Button, Card } from '@/ui/controls';
 import { PixelBar, Sticker } from '@/ui/sticker';
@@ -61,6 +63,7 @@ export default function SetupScreen() {
         </>
       ) : (
         <>
+          <UpdateCard />
           <SmsStep {...sms} />
           <TestStep n={2} state={test.ok ? 'done' : sms.mark ? 'current' : 'todo'} {...test} last />
         </>
@@ -431,16 +434,20 @@ function useSmsStep() {
     if (!mark) {
       // From now on only: SMS already on the phone are never read.
       setMark(await startSms(userId));
+      // A note for every payment; Android 13+ asks once (the channel must exist first).
+      await askNotificationPermission().catch(() => {});
+      await scheduleSafetyNet().catch(() => {});
       return;
     }
     setBusy(true);
     setProgress(null);
     try {
       const r = await syncSms(userId, { onProgress: setProgress });
+      const unread = r.unread ? ` ${r.unread} couldn’t be read: they wait in Settings › Not recognised, on this phone only.` : '';
       setResult(
         r.sent
-          ? `Done: ${r.saved} new payment${r.saved === 1 ? '' : 's'}${r.duplicate ? `, ${r.duplicate} already here` : ''}. New payees wait in Review.`
-          : 'No new bank SMS since the last check.',
+          ? `Done: ${r.saved} new payment${r.saved === 1 ? '' : 's'}${r.duplicate ? `, ${r.duplicate} already here` : ''}. New payees wait in Review.${unread}`
+          : `No new bank payments since the last check.${unread}`,
       );
       if (r.saved) refresh();
     } catch (e) {
@@ -454,6 +461,21 @@ function useSmsStep() {
   return { mark, denied, busy, progress, result, run, live: mode === 'live' };
 }
 
+/** Android app (installed from an APK): a newer version is on GitHub Releases. */
+function UpdateCard() {
+  const latest = useApkUpdate();
+  if (!latest) return null;
+  return (
+    <Card style={styles.card}>
+      <Text variant="headline">Gullak {latest} is out</Text>
+      <Text variant="subheadline" color="secondaryLabel">
+        Download it and open the file to update. Your account and payments stay as they are.
+      </Text>
+      <Button title="Download Update" onPress={() => Linking.openURL(APK_URL)} style={styles.button} />
+    </Card>
+  );
+}
+
 function SmsStep({ mark, denied, busy, progress, result, run, live }: ReturnType<typeof useSmsStep>) {
   const note = !smsSupported
     ? 'Reading SMS needs the installed Gullak app. It doesn’t work inside Expo Go.'
@@ -463,12 +485,14 @@ function SmsStep({ mark, denied, busy, progress, result, run, live }: ReturnType
         ? `Sending… ${progress?.sent ?? 0} SMS so far, ${progress?.saved ?? 0} new payments.`
         : (result ??
           (mark
-            ? 'On. New bank SMS are sent to Gullak whenever you open it.'
-            : 'Records bank payment SMS from now on; SMS already on this phone are not read. Only SMS from bank sender IDs (like VM-HDFCBK) about payments are sent; personal messages never leave this phone.'));
+            ? 'On. Each bank payment is recorded seconds after its SMS arrives, even with Gullak closed. If your phone saves battery aggressively (Xiaomi, Oppo, Vivo, Realme), set Gullak’s battery use to “No restrictions” so it isn’t stopped.'
+            : 'Records bank payments from now on; SMS already on this phone are not read. Gullak reads only SMS from bank senders (like VM-HDFCBK), on this phone, and sends only the payment: amount, payee, bank, time. The SMS text never leaves your phone, and messages from people are never read.'));
   return (
     <Step n={1} title="Read bank SMS" state={mark ? 'done' : 'current'}>
       <Note color={denied ? 'red' : 'secondaryLabel'}>{note}</Note>
-      {denied ? <Button title="Open Settings" kind="plain" onPress={() => Linking.openSettings()} style={styles.plain} /> : null}
+      {denied || mark ? (
+        <Button title={denied ? 'Open Settings' : 'Battery Settings'} kind="plain" onPress={() => Linking.openSettings()} style={styles.plain} />
+      ) : null}
       <Button
         title={mark ? 'Check for New SMS' : 'Turn On'}
         kind={mark ? 'tinted' : 'filled'}

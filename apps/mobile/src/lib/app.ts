@@ -19,3 +19,6 @@ export const MAKERS: readonly { name: string; url?: string }[] = [
 ];
 
 export const TAGLINE_EN = 'Every rupee you spend, recorded on its own.';
+
+/** The Android app is an APK on GitHub Releases (no Play Store); this always points at the newest one. */
+export const APK_URL = 'https://github.com/piyushdhoka/gullak/releases/latest/download/gullak.apk';

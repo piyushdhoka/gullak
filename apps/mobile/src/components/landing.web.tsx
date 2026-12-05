@@ -3,7 +3,8 @@
 //   /how-it-works   the three steps
 //   /features       what Gullak does
 //   /faq            questions
-//   /install        how to get it on an iPhone (QR code on laptops)
+//   /install        how to get it: iPhone (Safari) or Android (APK); QR code on laptops
+//   /privacy        privacy policy
 // Sign-in lives at /sign-in, /sign-up and /forgot-password (src/app/(site)).
 // Plain DOM + a CSS module so the pages can use real CSS (grid, sticky, keyframes, media queries).
 // The look is the app's "Matka" design system (docs/DESIGN.md), re-drawn in CSS: peach-cream page,
@@ -13,7 +14,7 @@
 import { router, type Href } from 'expo-router';
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode, type RefObject } from 'react';
 
-import { APP_NAME, MAKERS, WORDMARK } from '@/lib/app';
+import { APK_URL, APP_NAME, MAKERS, WORDMARK } from '@/lib/app';
 import { faqLd, FAQS, howToLd, INSTALL_STEPS, organizationLd, PAGES, STEPS, webApplicationLd, type PageKey } from '@/lib/seo';
 import { CategoryTile, MerchantTile } from '@/components/txn-row';
 import { Glyph } from '@/ui/glyphs';
@@ -167,7 +168,7 @@ function Site({
                   <Logotype />
                 </SiteLink>
               </p>
-              <p className={styles.footerLine}>Every rupee, sorted on its own. Free for iPhone.</p>
+              <p className={styles.footerLine}>Every rupee, sorted on its own. Free for iPhone and Android.</p>
             </div>
           </div>
           <GetIt onClay hideSignIn />
@@ -180,6 +181,7 @@ function Site({
             </SiteLink>
           ))}
           <SiteLink href="/install">Install</SiteLink>
+          <SiteLink href="/privacy">Privacy</SiteLink>
         </div>
         <p className={styles.footerMaker}>
           Made by{' '}
@@ -244,12 +246,12 @@ export function Landing() {
         <div className={styles.heroText}>
           <p className={styles.badge}>
             <span className={styles.badgeDot} aria-hidden />
-            Free for iPhone · no App Store needed
+            Free for iPhone &amp; Android · no app store
           </p>
           <h1 className={styles.h1}>Every rupee, sorted on its own.</h1>
           <p className={styles.lede}>
-            Pay with GPay, PhonePe or a card. Your bank texts you, and Gullak turns that SMS into a sorted, totalled
-            expense a few seconds later. Nothing to type.
+            A free expense tracker for India. Pay with GPay, PhonePe or a card, and Gullak turns your bank’s SMS into a
+            sorted, totalled expense seconds later. No bank login, nothing to type.
           </p>
         </div>
         <div className={styles.rise} ref={riseRef}>
@@ -295,6 +297,31 @@ export function Landing() {
               </div>
             </figure>
           </div>
+        </section>
+
+        <section className={styles.devices} aria-labelledby="devices-title">
+          <h2 id="devices-title" className={styles.h2}>
+            Works on iPhone and Android
+          </h2>
+          <div className={styles.deviceGrid}>
+            <div className={styles.deviceCard}>
+              <h3>iPhone</h3>
+              <p>
+                Add Gullak to your Home Screen from Safari, then set up one Shortcuts automation. It forwards each new SMS
+                to Gullak, which keeps the payment and drops the message.
+              </p>
+            </div>
+            <div className={styles.deviceCard}>
+              <h3>Android</h3>
+              <p>
+                Install the Gullak app from this site. It reads bank SMS on your phone, even when the app is closed, and
+                sends only the payment. The SMS never leaves your phone.
+              </p>
+            </div>
+          </div>
+          <p className={styles.devicesNote}>
+            Either way, Gullak never stores your SMS. <SiteLink href="/privacy">Read the privacy policy</SiteLink>
+          </p>
         </section>
 
         <section className={styles.note} aria-labelledby="note-title">
@@ -477,8 +504,8 @@ export function FeaturesPage() {
             <ul className={styles.promises}>
               <li>
                 <PrivacyIcon kind="chat" />
-                <span className={styles.promiseTitle}>Chats never kept</span>
-                <span className={styles.promiseText}>Personal chats are dropped before they’re stored.</span>
+                <span className={styles.promiseTitle}>SMS never kept</span>
+                <span className={styles.promiseText}>Gullak keeps the payment, never the message.</span>
               </li>
               <li>
                 <PrivacyIcon kind="key" />
@@ -523,18 +550,21 @@ export function FaqPage() {
   );
 }
 
-/** "/install": the three steps on a phone, a QR code on a laptop. */
+/** "/install": iPhone steps (Safari) and Android steps (the APK). Each phone sees only its own. */
 export function InstallPage() {
   return (
     <Site page="install" ld={[howToLd('How to add Gullak to your iPhone', INSTALL_STEPS, '/install')]}>
       <main className={styles.subpage}>
         <PageHead
           id="install-title"
-          title="Add Gullak to your iPhone"
-          lede="No App Store, no download. It installs from Safari in three taps and updates itself."
+          title="Get Gullak on your phone"
+          lede="No app store. iPhone installs it from Safari in three taps; Android gets the Gullak app straight from us."
           side={<Mascot size={140} eager className={styles.sideMascot} />}
         />
-        <section className={styles.installCard} aria-labelledby="install-title">
+        <section className={`${styles.installCard} ${styles.notAndroid}`} aria-labelledby="install-iphone">
+          <h2 id="install-iphone" className={styles.installHead}>
+            iPhone
+          </h2>
           <ol className={styles.steps}>
             <li>
               Open this site in <strong>Safari</strong> on your iPhone.
@@ -548,6 +578,149 @@ export function InstallPage() {
           </ol>
           <GetIt hideInstall />
         </section>
+        <section className={`${styles.installCard} ${styles.notIos}`} aria-labelledby="install-android">
+          <h2 id="install-android" className={styles.installHead}>
+            Android
+          </h2>
+          <ol className={styles.steps}>
+            <li>
+              Tap <strong>Download for Android</strong>. It saves <strong>gullak.apk</strong>.
+            </li>
+            <li>
+              Open the file. If Android asks, allow your browser to <strong>install unknown apps</strong>, then tap{' '}
+              <strong>Install</strong>.
+            </li>
+            <li>
+              Open <strong>Gullak</strong>, sign in, and turn on <strong>Read bank SMS</strong> in Setup. Payments then
+              appear on their own, even with the app closed.
+            </li>
+          </ol>
+          <p className={styles.installNote}>
+            The SMS is read on your phone. Only the payment (amount, payee, bank, time) is sent to Gullak, never the
+            message. <SiteLink href="/privacy">How Gullak handles your data</SiteLink>
+          </p>
+          <div className={styles.getIt}>
+            <a href={APK_URL} className={styles.primary}>
+              Download for Android
+            </a>
+          </div>
+        </section>
+      </main>
+    </Site>
+  );
+}
+
+/** "/privacy": Gullak's privacy policy, in plain words, with links to the code that does what it says. */
+export function PrivacyPage() {
+  const code = 'https://github.com/piyushdhoka/gullak/blob/main';
+  return (
+    <Site page="privacy">
+      <main className={styles.subpage}>
+        <PageHead
+          id="privacy-title"
+          title="Privacy policy"
+          lede="Gullak keeps the payment an SMS describes, never the SMS. This page says exactly what is stored, where, and who else sees it. Gullak is open source, so you can check every line."
+          side={<Mascot size={140} className={styles.sideMascot} />}
+        />
+        <article className={styles.policy} aria-labelledby="privacy-title">
+          <p className={styles.policyDate}>Effective 5 December 2026</p>
+
+          <h2>What Gullak is</h2>
+          <p>
+            Gullak is a free expense tracker for India. It turns the SMS your bank sends after every payment into a sorted,
+            totalled expense. It never asks for your bank login, card number or UPI PIN.
+          </p>
+
+          <h2>What we store</h2>
+          <ul>
+            <li>
+              <strong>Your account:</strong> your email address and a password (stored only as a secure hash).
+            </li>
+            <li>
+              <strong>Each payment:</strong> amount, paid or received, payee and UPI ID, bank, the last digits of the account
+              or card, UPI reference, method (UPI, card, ATM…), time, category and any note you add.
+            </li>
+            <li>
+              <strong>Each bank SMS:</strong> only when it arrived and whether it became a payment. Not its text.
+            </li>
+            <li>
+              <strong>What you set up:</strong> budgets, savings jars, the category you chose for a payee, your capture key
+              (stored only as a hash), and the device that receives your notifications.
+            </li>
+          </ul>
+
+          <h2>What we never store</h2>
+          <ul>
+            <li>The text of any SMS, bank or personal.</li>
+            <li>Receipt photos. A bill you scan is read on your phone and thrown away.</li>
+            <li>Your Gullu chats. They stay on your phone.</li>
+            <li>Bank passwords, card numbers, CVVs, OTPs or UPI PINs. Gullak never asks for them.</li>
+          </ul>
+
+          <h2>How SMS are read on Android</h2>
+          <p>
+            The Gullak app reads SMS only from bank senders (like VM-HDFCBK), never from people, and only those that arrive
+            after you turn it on. It reads each one on your phone and sends only the payment details above. The SMS itself
+            never leaves your phone. A bank SMS it can’t read stays on your phone for you to add by hand.{' '}
+            <a href={`${code}/apps/mobile/src/lib/sms.ts`} target="_blank" rel="noopener">
+              See the code
+            </a>
+          </p>
+
+          <h2>How SMS are read on iPhone</h2>
+          <p>
+            Apps can’t read SMS on iPhone, so the Shortcut you set up sends each new message to Gullak over an encrypted
+            connection. Gullak reads it in memory and does not save it: personal messages are dropped at once, and a bank
+            SMS becomes the payment details above. If Gullak can’t read a bank SMS, it is sent back only to you, inside
+            your own end-to-end encrypted notification, so you can add it by hand. It is not stored anywhere.{' '}
+            <a href={`${code}/packages/core/src/ingest-core.ts`} target="_blank" rel="noopener">
+              See the code
+            </a>
+          </p>
+
+          <h2>Where it is kept</h2>
+          <p>
+            Your account and payments are stored with Supabase, in Tokyo (Asia Pacific), encrypted in transit and at rest.
+            Row-level security means each account can only ever read its own data. The website is served through Amazon
+            Web Services.
+          </p>
+
+          <h2>Who else sees it</h2>
+          <ul>
+            <li>
+              <strong>Categories:</strong> for a new shop Gullak doesn’t know, it may send only that shop’s name and UPI ID to
+              Google Gemini to suggest a category. Never the SMS, your amounts or your account.
+            </li>
+            <li>
+              <strong>Gullu, the chat:</strong> when you ask Gullu a question, your question and the totals and payments
+              needed to answer it (amounts, payees, categories, dates, budgets, jars) are sent to Groq, or Google Gemini
+              if Groq is unavailable, to write the answer. Nothing is sent until you ask.
+            </li>
+            <li>
+              <strong>No one else:</strong> no ads, no trackers, no analytics, and your data is never sold or shared.
+            </li>
+          </ul>
+
+          <h2>Deleting your data</h2>
+          <p>
+            Settings › Delete Account removes your account and every payment, budget and jar, right away. Uninstalling the
+            Android app or removing the iPhone app deletes what was kept on that phone.
+          </p>
+
+          <h2>Changes and contact</h2>
+          <p>
+            If this policy changes, the new version appears here with a new date. Questions?{' '}
+            <a href="https://github.com/piyushdhoka/gullak/issues" target="_blank" rel="noopener">
+              Open an issue on GitHub
+            </a>{' '}
+            or reach{' '}
+            <a href={MAKERS[0].url} target="_blank" rel="noopener">
+              {MAKERS[0].name}
+            </a>
+            .
+          </p>
+        </article>
+        <Next href="/install" label="Get Gullak" />
       </main>
     </Site>
   );
@@ -648,17 +821,24 @@ function ShareIcon() {
  * How to get Gullak. Touch screens get "Add to iPhone" (→ /install) + "Sign in" (→ /sign-in); laptops get
  * a QR code and no sign-in. Chosen with CSS (pointer/hover media queries), so the first paint is already right.
  */
+/**
+ * The install buttons. One path per phone (set by the OS tag in +html.tsx): iPhone adds the web app to the
+ * Home Screen; Android downloads the Gullak app (APK). Laptops get the iPhone QR code and the APK link.
+ */
 function GetIt({ hideInstall, hideSignIn, onClay }: { hideInstall?: boolean; hideSignIn?: boolean; onClay?: boolean }) {
   return (
     <div className={`${styles.getIt} ${onClay ? styles.getItOnClay : ''}`}>
       <div className={styles.onTouch}>
         {hideInstall ? null : (
-          <SiteLink href="/install" className={styles.primary}>
+          <SiteLink href="/install" className={`${styles.primary} ${styles.notAndroid}`}>
             Add to iPhone
           </SiteLink>
         )}
+        <a href={APK_URL} className={`${styles.primary} ${styles.notIos}`}>
+          Download for Android
+        </a>
         {hideSignIn ? null : (
-          <SiteLink href="/sign-in" className={styles.textButton}>
+          <SiteLink href="/sign-in" className={`${styles.textButton} ${styles.notAndroid}`}>
             Already set up? Sign in
           </SiteLink>
         )}
@@ -673,6 +853,9 @@ function GetIt({ hideInstall, hideSignIn, onClay }: { hideInstall?: boolean; hid
             <p className={styles.qrText}>Gullak opens in Safari. Tap Share, then Add to Home Screen.</p>
           </div>
         </div>
+        <p className={styles.apkLine}>
+          On Android? <a href={APK_URL}>Download the Gullak app</a>
+        </p>
       </div>
     </div>
   );

@@ -112,21 +112,6 @@ export default function TransactionScreen() {
   const rule = usePayeeRule(t?.payee_key, session?.userId);
   // Until the saved state has loaded, treat it as on (the default when you first pick a category).
   const remember = rule.remembered ?? true;
-  const [sms, setSms] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (isDemo || !t?.sms_id) return;
-    let alive = true;
-    supabase
-      .from('sms_inbox')
-      .select('body')
-      .eq('id', t.sms_id)
-      .maybeSingle()
-      .then(({ data }) => alive && data && setSms(data.body as string));
-    return () => {
-      alive = false;
-    };
-  }, [t?.sms_id]);
 
   if (!t) {
     return (
@@ -272,18 +257,16 @@ export default function TransactionScreen() {
         {t.upi_ref ? <Row title="Reference" value={<Text color="secondaryLabel" selectable tabular>{t.upi_ref}</Text>} /> : null}
         <Row title="Source" value={t.source === 'sms' ? 'Bank SMS' : 'Added by hand'} />
       </Section>
+      {t.source === 'sms' ? (
+        <Text variant="footnote" color="secondaryLabel" style={styles.sms}>
+          Gullak keeps only these details. The SMS itself is never stored.
+        </Text>
+      ) : null}
 
       <Section footer="Hidden payments stay in Activity but don’t count towards totals.">
         <SwitchRow title="Hide from totals" value={t.hidden} onValueChange={(v) => updateTransaction(t.id, { hidden: v })} />
       </Section>
 
-      {sms ? (
-        <Section header="Original SMS">
-          <Text variant="footnote" color="secondaryLabel" selectable style={styles.sms}>
-            {sms}
-          </Text>
-        </Section>
-      ) : null}
     </Screen>
   );
 }

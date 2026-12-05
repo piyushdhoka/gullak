@@ -2,12 +2,18 @@ import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html
 import type { PropsWithChildren } from 'react';
 
 // Web-only root HTML (static rendering). Runs in Node, no browser APIs here.
+
+// Runs before the first paint: tags the page with the phone's OS so the website shows one install path
+// (iPhone: Add to Home Screen; Android: the APK) without a flash. On Android, Chrome's "Install app" prompt
+// for this site is cancelled: the web app is for iPhone, Android has its own app.
+const DETECT_OS = `(function(){try{var u=navigator.userAgent,d=document.documentElement;if(/android/i.test(u)){d.setAttribute('data-os','android');addEventListener('beforeinstallprompt',function(e){e.preventDefault();});}else if(/iphone|ipad|ipod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){d.setAttribute('data-os','ios');}}catch(e){}})();`;
 export default function Root({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext();
   return (
-    <html lang="en" {...htmlAttributes}>
+    <html lang="en" {...htmlAttributes} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
+        <script dangerouslySetInnerHTML={{ __html: DETECT_OS }} />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
         {/* Title, description, canonical, Open Graph and Twitter tags come from each route's generateMetadata() (src/lib/seo.ts). */}

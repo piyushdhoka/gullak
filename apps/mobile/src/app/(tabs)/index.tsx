@@ -121,10 +121,13 @@ function ScanButton() {
   const pick = (source: ReceiptSource) => {
     setChoosing(false);
     // Opens the camera / gallery inside the tap (browsers only allow it from a tap).
-    pickReceiptPhoto({ camera: source === 'camera' }).then((file) => {
-      if (!file) return;
-      router.push(`/add?receipt=${setPendingReceipt(file)}`);
-    });
+    pickReceiptPhoto({ camera: source === 'camera' })
+      .then((file) => {
+        if (!file) return;
+        router.push(`/add?receipt=${setPendingReceipt(file)}`);
+      })
+      // Camera access refused: Add still opens, where choosing from the gallery works.
+      .catch(() => router.push('/add'));
   };
   return (
     <>

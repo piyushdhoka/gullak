@@ -6,6 +6,9 @@ export const canScanReceipts = true;
 
 export type ScanProgress = { stage: 'loading' | 'reading'; progress: number };
 
+/** A photo to read: the browser's File. (In the Android app it's a file address.) */
+export type ReceiptPhoto = File;
+
 /**
  * Opens the photo picker. `camera: true` goes straight to the rear camera; otherwise iOS offers
  * Take Photo / Photo Library / Choose File. Must be called directly from a tap (browsers require it).

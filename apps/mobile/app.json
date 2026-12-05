@@ -12,7 +12,6 @@
     },
     "android": {
       "package": "in.co.sparkstudio.gullak",
-      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#FBE7C4",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -20,7 +19,9 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "android.permission.READ_SMS"
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.POST_NOTIFICATIONS"
       ]
     },
     "web": {
@@ -37,11 +38,32 @@
           "imageWidth": 76
         }
       ],
-      "./plugins/with-windows-cmake.js"
+      "./plugins/with-windows-cmake.js",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Gullak uses the camera to read a bill you photograph. The photo is read on your phone and never saved or sent.",
+          "photosPermission": "Gullak reads a bill photo you pick. It is read on your phone and never saved or sent.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-background-task",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "690f38c9-ea7b-411a-b3d5-1ac33224e622"
+      }
+    },
+    "owner": "piyushdhoka"
   }
 }

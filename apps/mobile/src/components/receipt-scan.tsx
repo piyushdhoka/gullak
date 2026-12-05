@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { canScanReceipts, pickReceiptPhoto, readReceiptText, type ScanProgress } from '@/lib/receipt-ocr';
+import { canScanReceipts, pickReceiptPhoto, readReceiptText, type ReceiptPhoto, type ScanProgress } from '@/lib/receipt-ocr';
 import { Button } from '@/ui/controls';
 import { Glyph, type GlyphName } from '@/ui/glyphs';
 import { Sticker } from '@/ui/sticker';
@@ -27,7 +27,7 @@ type State =
   | { phase: 'done'; guess: ReceiptGuess }
   | { phase: 'failed'; message: string };
 
-export function ReceiptScan({ initialFile, onGuess }: { initialFile?: File | null; onGuess: (g: ReceiptGuess) => void }) {
+export function ReceiptScan({ initialFile, onGuess }: { initialFile?: ReceiptPhoto | null; onGuess: (g: ReceiptGuess) => void }) {
   const c = useColors();
   const [state, setState] = useState<State>({ phase: 'idle' });
   const started = useRef(false);
@@ -40,7 +40,7 @@ export function ReceiptScan({ initialFile, onGuess }: { initialFile?: File | nul
     [],
   );
 
-  const read = async (file: File) => {
+  const read = async (file: ReceiptPhoto) => {
     setState({ phase: 'reading', progress: { stage: 'loading', progress: 0 } });
     try {
       const text = await readReceiptText(file, (progress) => alive.current && setState({ phase: 'reading', progress }));
@@ -68,7 +68,9 @@ export function ReceiptScan({ initialFile, onGuess }: { initialFile?: File | nul
 
   // Opens the picker straight from the tap (browsers only allow it from one).
   const pick = (source: ReceiptSource) => {
-    pickReceiptPhoto({ camera: source === 'camera' }).then((file) => file && read(file));
+    pickReceiptPhoto({ camera: source === 'camera' })
+      .then((file) => file && read(file))
+      .catch((e) => setState({ phase: 'failed', message: (e as Error).message }));
   };
 
   if (!canScanReceipts) return null;

@@ -16,6 +16,7 @@ import {
   supabase,
   type Session,
 } from './api';
+import { clearUnread, listUnread, removeUnread } from './local-sms';
 import { demoBudgets, demoInbox, demoJarEntries, demoJars, demoTransactions } from './demo';
 import type { Jar, JarEntry } from '@gullak/core/jars.ts';
 import type { Budget } from './stats';
@@ -106,12 +107,8 @@ async function fetchAll(): Promise<Fetched> {
       .gte('occurred_at', since.toISOString())
       .order('occurred_at', { ascending: false })
       .limit(5000),
-    supabase
-      .from('sms_inbox')
-      .select('id, body, received_at, status, reason')
-      .eq('status', 'unrecognised')
-      .order('received_at', { ascending: false })
-      .limit(100),
+    // Unreadable bank SMS live only on this device: the server never keeps SMS text.
+    listUnread().catch(() => [] as SmsMessage[]),
     supabase.from('budgets').select('category, monthly_limit').order('category'),
     supabase.from('jars').select('id, name, emoji, target, target_date, created_at').eq('archived', false).order('created_at'),
     supabase.from('jar_entries').select('id, jar_id, amount, note, created_at').order('created_at', { ascending: false }).limit(2000),
@@ -119,7 +116,7 @@ async function fetchAll(): Promise<Fetched> {
   return {
     // numeric columns can arrive as strings; the app works in numbers.
     transactions: tx.data ? (tx.data as Transaction[]).map((t) => ({ ...t, amount: Number(t.amount) })) : undefined,
-    inbox: inbox.data ? (inbox.data as SmsMessage[]) : undefined,
+    inbox,
     budgets: budgets.data ? (budgets.data as Budget[]).map((b) => ({ ...b, monthly_limit: Number(b.monthly_limit) })) : undefined,
     jars: jars.data ? (jars.data as Jar[]).map((j) => ({ ...j, target: Number(j.target) })) : undefined,
     jarEntries: jarEntries.data ? (jarEntries.data as JarEntry[]).map((e) => ({ ...e, amount: Number(e.amount) })) : undefined,
@@ -162,6 +159,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setLoading(true);
         setTransactions([]);
         setInbox([]);
+        clearUnread().catch(() => {});
         setBudgets([]);
         setJars([]);
         setJarEntries([]);
@@ -294,9 +292,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const dismissSms = useCallback(
     async (id: string) => {
       setInbox((list) => list.filter((m) => m.id !== id));
-      await write(() => supabase.from('sms_inbox').update({ status: 'dismissed' }).eq('id', id));
+      if (isDemo) return;
+      await removeUnread(id).catch(() => {});
+      // The server's row has no text; marking it keeps the counts honest. Local-only ids are fine to miss.
+      await supabase.from('sms_inbox').update({ status: 'dismissed' }).eq('id', id);
     },
-    [write],
+    [],
   );
 
   const setBudget = useCallback(

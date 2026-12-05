@@ -48,13 +48,13 @@ describe('categoryOdds', () => {
 describe('decisionClassifier', () => {
   it('returns the top category with its probability', async () => {
     const classify = decisionClassifier({ apiKey: 'k', fetchFn: reply({ Food: 0.7, Groceries: 0.3 }) as unknown as typeof fetch });
-    expect(await classify({ payee: 'Annapurna Bhojnalaya', vpa: null, direction: 'debit', text: 'ignored' })).toEqual({ category: 'Food', confidence: 0.7 });
+    expect(await classify({ payee: 'Annapurna Bhojnalaya', vpa: null, direction: 'debit' })).toEqual({ category: 'Food', confidence: 0.7 });
   });
 
   it('never asks about QR codes or payment IDs', async () => {
     const fetchFn = reply({ Food: 1 });
     const classify = decisionClassifier({ apiKey: 'k', fetchFn: fetchFn as unknown as typeof fetch });
-    expect(await classify({ payee: 'paytmqr2810050501011', vpa: 'paytmqr2810050501011@paytm', direction: 'debit', text: '' })).toBeNull();
+    expect(await classify({ payee: 'paytmqr2810050501011', vpa: 'paytmqr2810050501011@paytm', direction: 'debit' })).toBeNull();
     expect(fetchFn).not.toHaveBeenCalled();
   });
 });
