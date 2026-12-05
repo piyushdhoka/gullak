@@ -50,11 +50,11 @@ export default function RootLayout() {
 }
 
 /** Pages that work signed out (src/app/(site)). Rendered even before the session is restored. */
-const PUBLIC = new Set(['/how-it-works', '/features', '/faq', '/install', '/sign-in', '/sign-up', '/forgot-password']);
+const PUBLIC = new Set(['/how-it-works', '/features', '/faq', '/install', '/privacy', '/sign-in', '/sign-up', '/forgot-password']);
 
 /**
  * Routes
- *   Signed out:  /  (website home, in a browser tab)   /how-it-works  /features  /faq  /install
+ *   Signed out:  /  (website home, in a browser tab)   /how-it-works  /features  /faq  /install  /privacy
  *                /sign-in  /sign-up  /forgot-password
  *   Signed in:   /  /activity  /settings  /setup  /transaction  /review  /inbox  /add  /budgets
  *                /subscriptions  /jars  /jar  /ask
