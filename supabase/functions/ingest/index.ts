@@ -191,7 +191,11 @@ Deno.serve(async (req) => {
     const origin: Origin = who.via === 'key' ? 'shortcut' : test ? 'test' : 'android';
     const result = await processCapture(makeDeps(origin, false), { userId: who.userId, text: message.text, receivedAt: message.receivedAt, sender: message.sender });
     // Counts only, never the text: shows in the function logs if real bank SMS are being filtered out.
-    if (result.status !== 'saved') console.info(`capture ${origin}: ${result.status}${'reason' in result ? ` (${result.reason})` : ''}`);
+    // Outcome only, never the text or the sender: shows whether real bank SMS are being filtered out, and whether
+    // the iPhone Shortcut passes the sender field.
+    console.info(
+      `capture ${origin}: ${result.status}${'reason' in result ? ` (${result.reason})` : ''} · sender ${message.sender ? 'sent' : 'missing'}`,
+    );
     return json(200, result);
   } catch (err) {
     console.error('ingest failed', err);
