@@ -37,15 +37,19 @@ export function pickReceiptPhoto({ camera = false }: { camera?: boolean } = {}):
   });
 }
 
-/** Holds a photo picked on one screen (the home camera button) for the Add screen to read. */
-let pending: File | null = null;
-export function setPendingReceipt(file: File | null) {
-  pending = file;
+/**
+ * Hands a photo picked on home (the camera button) to the Add screen. The id goes in the link
+ * (/add?receipt=<id>); reading it doesn't remove it, because the Add screen can be set up more than once
+ * while it opens. Only the latest photo is kept; the next one replaces it.
+ */
+let pending: { id: string; file: File } | null = null;
+export function setPendingReceipt(file: File): string {
+  const id = Date.now().toString(36);
+  pending = { id, file };
+  return id;
 }
-export function takePendingReceipt(): File | null {
-  const f = pending;
-  pending = null;
-  return f;
+export function getPendingReceipt(id: string | undefined): File | null {
+  return id && pending?.id === id ? pending.file : null;
 }
 
 /** Reads the text on a receipt photo. Progress goes 0 → 1 across loading the engine and reading. */

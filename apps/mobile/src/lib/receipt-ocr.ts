@@ -10,9 +10,11 @@ export async function pickReceiptPhoto(_options: { camera?: boolean } = {}): Pro
   return null;
 }
 
-export function setPendingReceipt(_file: File | null) {}
+export function setPendingReceipt(_file: File): string {
+  return '';
+}
 
-export function takePendingReceipt(): File | null {
+export function getPendingReceipt(_id: string | undefined): File | null {
   return null;
 }
 

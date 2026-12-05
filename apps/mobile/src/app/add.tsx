@@ -12,7 +12,7 @@ import { ReceiptScan } from '@/components/receipt-scan';
 import { guessFromSms } from '@/components/sms-guess';
 import { CATEGORIES } from '@/lib/categories';
 import { useData } from '@/lib/data';
-import { takePendingReceipt } from '@/lib/receipt-ocr';
+import { getPendingReceipt } from '@/lib/receipt-ocr';
 import { dayLabel, money } from '@/lib/format';
 import { Button, Card, Field, SegmentedControl } from '@/ui/controls';
 import { Screen } from '@/ui/screen';
@@ -59,9 +59,9 @@ export default function AddScreen() {
   const insets = useSafeAreaInsets();
   const { addManual, inbox, dismissSms, transactions } = useData();
   // Opened from "Add as payment" on an SMS Gullak couldn't read: start from what the SMS seems to say.
-  // Opened from the camera button on home (?receipt=1): the photo is waiting to be read.
+  // Opened from the camera button on home (?receipt=<id>): the photo is waiting to be read.
   const { sms: smsId, receipt } = useLocalSearchParams<{ sms?: string; receipt?: string }>();
-  const [receiptFile] = useState(() => (receipt ? takePendingReceipt() : null));
+  const receiptFile = getPendingReceipt(receipt);
   const [fromReceipt, setFromReceipt] = useState<ReceiptGuess | null>(null);
   const sms = smsId ? inbox.find((m) => m.id === smsId) : undefined;
   const [guess] = useState(() => (sms ? guessFromSms(sms.body) : null));

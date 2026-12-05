@@ -32,6 +32,7 @@ export type GlyphName =
   | 'question'
   | 'coin'
   | 'camera'
+  | 'photos'
   // jar goals
   | 'beach'
   | 'phone'
@@ -159,6 +160,11 @@ const GLYPHS: Record<GlyphName, Draw> = {
     f('M3.5 9a2 2 0 0 1 2-2h2.3l1.5-2.2h5.4L16.2 7h2.3a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z', i, o, 0),
     c(12, 13, 3.7, i, 1),
     d(17.4, 10, 0.95, i, 2),
+  ],
+  photos: (i, o) => [
+    f('M3.5 6.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z', i, o, 0),
+    s('M3.8 17.2l5-5.2 3.6 3.7 2.4-2.4 5.4 5.4', i, 1),
+    c(15.6, 8.9, 1.7, i, 2),
   ],
   coin: (i, o) => [
     c(12, 12, 8.8, i, 0, o),

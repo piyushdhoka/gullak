@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { monthParam, MonthSwitcher } from '@/components/month-switcher';
 import { JarCard } from '@/components/jar-card';
+import { ReceiptSourceSheet, type ReceiptSource } from '@/components/receipt-scan';
 import { UnreadSms } from '@/components/unread-sms';
 import { CategoryTile, MerchantTile, TxnRow } from '@/components/txn-row';
 import { jarPlan } from '@gullak/core/jars.ts';
@@ -113,25 +114,29 @@ function Greeting() {
   );
 }
 
-/** Top right of home: opens the camera to scan a bill; the Add screen then reads it and fills itself in. */
+/** Top right of home: asks "Take photo or choose from gallery?"; the Add screen then reads the bill and fills itself in. */
 function ScanButton() {
   const c = useColors();
-  const scan = () => {
-    // Opens the picker synchronously inside the tap (browsers only allow it from a tap).
-    pickReceiptPhoto({ camera: true }).then((file) => {
+  const [choosing, setChoosing] = useState(false);
+  const pick = (source: ReceiptSource) => {
+    setChoosing(false);
+    // Opens the camera / gallery inside the tap (browsers only allow it from a tap).
+    pickReceiptPhoto({ camera: source === 'camera' }).then((file) => {
       if (!file) return;
-      setPendingReceipt(file);
-      router.push('/add?receipt=1');
+      router.push(`/add?receipt=${setPendingReceipt(file)}`);
     });
   };
   return (
-    <Pressable onPress={scan} accessibilityRole="button" accessibilityLabel="Scan a receipt" hitSlop={6}>
-      {({ pressed }) => (
-        <Sticker color={c.card} radius={14} pressed={pressed} style={styles.scanButton}>
-          <Glyph name="camera" size={26} color={c.tint} />
-        </Sticker>
-      )}
-    </Pressable>
+    <>
+      <Pressable onPress={() => setChoosing(true)} accessibilityRole="button" accessibilityLabel="Scan a receipt" hitSlop={6}>
+        {({ pressed }) => (
+          <Sticker color={c.card} radius={14} pressed={pressed} style={styles.scanButton}>
+            <Glyph name="camera" size={26} color={c.tint} />
+          </Sticker>
+        )}
+      </Pressable>
+      <ReceiptSourceSheet visible={choosing} onPick={pick} onClose={() => setChoosing(false)} />
+    </>
   );
 }
 
