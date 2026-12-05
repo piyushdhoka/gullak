@@ -321,8 +321,8 @@ const SHORTCUT_STEPS = [
   'Message Contains: type a single space, so every message triggers it. Choose “Run Immediately” and turn off “Notify When Run”. Tap Next.',
   'Choose “New Blank Automation”, then add the action “Get Contents of URL”.',
   'URL: paste your capture address. Tap the arrow to show more and set Method to POST. No headers needed.',
-  'Request Body: JSON. Add a Text field named text and set it to Shortcut Input (Content). Add a Text field named received_at and set it to Current Date.',
-  'Tap Done. Personal messages are dropped by the server without being saved; only bank SMS are kept.',
+  'Request Body: JSON. Add a Text field named text and set it to Shortcut Input (Content). Add a Text field named received_at and set it to Current Date. Add a Text field named sender and set it to Shortcut Input (Sender), so messages from people are dropped unread.',
+  'Tap Done. Personal messages are dropped without being read or saved; Gullak keeps only the payment, never the SMS.',
 ];
 
 // With the shared Shortcut there's nothing to build by hand: install it, paste, point an automation at it.

@@ -39,6 +39,15 @@ export async function startSms(userId: string): Promise<number> {
   return mark;
 }
 
+/**
+ * Signing out: SMS capture stops for this phone. Whoever signs in next turns it on again in Setup, from that
+ * moment, so one account's SMS never end up in another's.
+ */
+export async function forgetSmsCapture(): Promise<void> {
+  const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('gullak.sms.'));
+  if (keys.length) await AsyncStorage.multiRemove(keys);
+}
+
 /** The account the background task syncs for (the one that turned capture on, while signed in). */
 export async function smsUser(): Promise<string | null> {
   return AsyncStorage.getItem(userKey);

@@ -66,6 +66,8 @@ export interface IngestDeps {
 export interface CaptureInput {
   userId: string;
   text: string;
+  /** The SMS sender, when the iPhone Shortcut passes it: messages from people are dropped unread. */
+  sender?: string | null;
   receivedAt?: string | null;
   now?: Date;
   /** Override MODEL_MIN_CONFIDENCE. */
@@ -79,13 +81,14 @@ export type CaptureResult =
 
 const MAX_SMS_LENGTH = 2000;
 
-// The Shortcut forwards every incoming message. Anything that doesn't look like a bank or
-// payment message (personal chats, OTP-less notifications) is dropped without being stored.
-const FINANCIAL =
-  /(?:rs\.?|inr|₹)\s*[\d,]+|\b(debited|credited|debit|credit|a\/c|acct|account|upi|neft|imps|rtgs|card|txn|transaction|withdrawn|spent|refund|paid|purchase)\b/i;
+// The iPhone Shortcut forwards every incoming message. Only one that names an amount *and* uses banking words is
+// read; personal chats ("did you get the card I sent?") and anything else are dropped without being stored.
+const AMOUNT = /(?:rs\.?|inr|₹)\s*\.?\s*\d[\d,]*/i;
+const BANKING =
+  /\b(debited|credited|debit|credit|a\/c|acct|account|upi|neft|imps|rtgs|card|txn|transaction|withdrawn|withdrawal|spent|refund|paid|purchase|sent|received|bank|vpa)\b/i;
 
 export function looksFinancial(text: string): boolean {
-  return FINANCIAL.test(text);
+  return AMOUNT.test(text) && BANKING.test(text);
 }
 
 /**
@@ -315,6 +318,7 @@ export async function processCapture(deps: IngestDeps, input: CaptureInput): Pro
   const text = (input.text ?? '').slice(0, MAX_SMS_LENGTH);
   const receivedAt = normaliseReceivedAt(input.receivedAt, now);
 
+  if (input.sender && !isBankSender(input.sender)) return { status: 'ignored', reason: 'not a bank message (not stored)' };
   const parsed = await parseCapture(text, receivedAt);
   if (parsed.status === 'ignored' && parsed.reason === 'not a bank message') {
     return { status: 'ignored', reason: 'not a bank message (not stored)' };

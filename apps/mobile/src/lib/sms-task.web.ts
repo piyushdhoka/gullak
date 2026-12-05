@@ -6,3 +6,4 @@ export async function backgroundSync(): Promise<boolean> {
   return true;
 }
 export async function scheduleSafetyNet(): Promise<void> {}
+export const SMS_SYNCED = 'gullak-sms-synced';

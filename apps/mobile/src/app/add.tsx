@@ -3,7 +3,7 @@
 
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ReceiptGuess } from '@gullak/core/receipt.ts';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -74,6 +74,21 @@ export default function AddScreen() {
   const [day, setDay] = useState(smsDay >= 0 && smsDay <= 6 ? smsDay : 0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Opened from a notification, the page loads fresh and the unread SMS (kept on this phone) arrives a moment
+  // after the first render: fill the form in once, as soon as it's there.
+  const filledFrom = useRef<string | null>(guess ? (sms?.id ?? null) : null);
+  useEffect(() => {
+    if (!sms || filledFrom.current === sms.id) return;
+    filledFrom.current = sms.id;
+    const g = guessFromSms(sms.body);
+    setDirection(g.direction);
+    setAmount(g.amount);
+    setPayee(g.payee);
+    setCategory(g.direction === 'credit' ? 'Income' : 'Food');
+    const d = Math.round((startOfDay(new Date()) - startOfDay(new Date(sms.received_at))) / 86_400_000);
+    setDay(d >= 0 && d <= 6 ? d : 0);
+  }, [sms]);
 
   const value = parseAmount(amount);
   const valid = value > 0 && value <= 1e8;

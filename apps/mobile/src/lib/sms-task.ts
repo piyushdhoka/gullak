@@ -10,7 +10,7 @@ import * as BackgroundTask from 'expo-background-task';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
-import { AppRegistry, Platform } from 'react-native';
+import { AppRegistry, DeviceEventEmitter, Platform } from 'react-native';
 
 import { SmsInbox } from '../../modules/sms-inbox';
 import { supabase } from './api';
@@ -19,6 +19,8 @@ import { hasSmsPermission, smsMark, smsUser, syncSms, type SyncResult } from './
 const SAFETY_NET = 'gullak-sms-safety-net';
 export const PAYMENTS_CHANNEL = 'payments';
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Fired after a background sync saved something, so an open app reloads (lib/data.tsx listens). */
+export const SMS_SYNCED = 'gullak-sms-synced';
 
 /** The signed-in account that turned SMS capture on, or null (signed out, capture off, no permission). */
 async function activeUser(): Promise<string | null> {
@@ -78,6 +80,7 @@ export async function backgroundSync(opts: { justArrived?: boolean } = {}): Prom
       result = await syncSms(userId);
     }
     await notify(result);
+    if (result.saved || result.unread) DeviceEventEmitter.emit(SMS_SYNCED);
     return true;
   } catch {
     return false;
@@ -85,6 +88,11 @@ export async function backgroundSync(opts: { justArrived?: boolean } = {}): Prom
 }
 
 if (Platform.OS === 'android' && SmsInbox) {
+  // Show payment notifications even while Gullak is open (the receiver also runs then).
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+  });
+
   AppRegistry.registerHeadlessTask('GullakSmsSync', () => async () => {
     await backgroundSync({ justArrived: true });
   });

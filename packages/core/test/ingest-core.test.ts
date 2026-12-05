@@ -80,7 +80,7 @@ describe('processCapture', () => {
 
   it('keeps ignored SMS with a reason and does not push', async () => {
     const { deps, sms, txns, pushes } = fakeDeps();
-    const r = await processCapture(deps, { userId: 'u1', text: '123456 is your OTP for Rs 10', now: NOW });
+    const r = await processCapture(deps, { userId: 'u1', text: '123456 is your OTP for Rs 10 on your HDFC Bank card', now: NOW });
     expect(r).toEqual({ status: 'ignored', reason: 'otp' });
     expect(sms['sms-1']).toEqual({ status: 'ignored', reason: 'otp' });
     expect(txns.size).toBe(0);
@@ -223,7 +223,7 @@ describe('never storing SMS text', () => {
 
   it('sends an unreadable bank SMS only to its owner, inside the notification', async () => {
     const { deps, sms, txns, pushes } = fakeDeps();
-    const text = 'Your A/c XX1234 has been debited for an e-mandate. -HDFC Bank';
+    const text = 'Rs.500 UPI mandate executed on HDFC Bank A/c XX1234';
     const r = await processCapture(deps, { userId: 'u1', text, now: NOW });
     expect(r.status).toBe('unrecognised');
     expect(txns.size).toBe(0);
@@ -271,5 +271,25 @@ describe('payments read on the phone (Android)', () => {
     await processParsed(deps, { userId: 'u1', capture: r.capture, now: NOW, trustDate: true });
     expect([...txns.values()][0].occurred_at).toBe('2026-11-10T09:00:00.000Z');
     expect(pushes).toHaveLength(0);
+  });
+});
+
+describe('iPhone: personal messages are never read', () => {
+  it('drops chats that mention a card or money, without storing anything', async () => {
+    const { deps, sms, pushes } = fakeDeps();
+    for (const text of ['Did you get the card I sent?', 'Paid you back for dinner, check UPI', 'Rs 500 for the movie tickets?']) {
+      const r = await processCapture(deps, { userId: 'u1', text, now: NOW });
+      expect(r.status).toBe('ignored');
+    }
+    expect(Object.keys(sms)).toHaveLength(0);
+    expect(pushes).toHaveLength(0);
+  });
+
+  it('drops a message from a person when the Shortcut passes the sender', async () => {
+    const { deps, txns } = fakeDeps();
+    const r = await processCapture(deps, { userId: 'u1', text: HDFC, sender: '+91 98765 43210', now: NOW });
+    expect(r.status).toBe('ignored');
+    expect(txns.size).toBe(0);
+    expect((await processCapture(deps, { userId: 'u1', text: HDFC, sender: 'VM-HDFCBK', now: NOW })).status).toBe('saved');
   });
 });

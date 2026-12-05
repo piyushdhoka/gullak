@@ -34,6 +34,8 @@ type Origin = 'shortcut' | 'android' | 'test';
 interface Message {
   text: string;
   receivedAt: string | null;
+  /** Who sent the SMS, when the Shortcut passes it: people's messages are then dropped before reading. */
+  sender?: string | null;
 }
 
 /** Keys are `cap_` + lowercase hex, so paste slips (capitals, spaces, quotes) are safe to drop. */
@@ -74,7 +76,12 @@ function toMessage(v: unknown): Message | null {
   const text = o.text ?? o.message ?? o.body;
   if (typeof text !== 'string' || !text.trim()) return null;
   const at = o.received_at ?? o.receivedAt;
-  return { text, receivedAt: typeof at === 'string' || typeof at === 'number' ? String(at) : null };
+  const sender = o.sender ?? o.from;
+  return {
+    text,
+    receivedAt: typeof at === 'string' || typeof at === 'number' ? String(at) : null,
+    sender: typeof sender === 'string' && sender.trim() ? sender.trim().slice(0, 40) : null,
+  };
 }
 
 interface Body {
@@ -164,17 +171,23 @@ Deno.serve(async (req) => {
           results.push({ status: 'unrecognised', reason: 'could not save' });
         }
       }
-      return json(200, {
+      const counts = {
         saved: results.filter((r) => r.status === 'saved').length,
         duplicate: results.filter((r) => r.status === 'duplicate').length,
         failed: results.filter((r) => r.status === 'unrecognised').length,
+      };
+      // Any payment that couldn't be saved fails the whole request, so the phone keeps its place and sends the
+      // batch again (the ones already saved come back as duplicates). Never lose a payment silently.
+      if (counts.failed) return json(500, { error: 'Some payments could not be saved; send them again', ...counts });
+      return json(200, {
+        ...counts,
         results,
       });
     }
 
     if (!message) return json(400, { error: 'Empty message' });
     const origin: Origin = who.via === 'key' ? 'shortcut' : test ? 'test' : 'android';
-    const result = await processCapture(makeDeps(origin, false), { userId: who.userId, text: message.text, receivedAt: message.receivedAt });
+    const result = await processCapture(makeDeps(origin, false), { userId: who.userId, text: message.text, receivedAt: message.receivedAt, sender: message.sender });
     // Counts only, never the text: shows in the function logs if real bank SMS are being filtered out.
     if (result.status !== 'saved') console.info(`capture ${origin}: ${result.status}${'reason' in result ? ` (${result.reason})` : ''}`);
     return json(200, result);

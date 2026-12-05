@@ -3,7 +3,7 @@
 // new payments arrive over Realtime. Uses sample data when EXPO_PUBLIC_DEMO=1.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState, DeviceEventEmitter, Platform } from 'react-native';
 
 import {
   currentSession,
@@ -17,6 +17,8 @@ import {
   type Session,
 } from './api';
 import { clearUnread, listUnread, removeUnread } from './local-sms';
+import { forgetSmsCapture } from './sms';
+import { SMS_SYNCED } from './sms-task';
 import { demoBudgets, demoInbox, demoJarEntries, demoJars, demoTransactions } from './demo';
 import type { Jar, JarEntry } from '@gullak/core/jars.ts';
 import type { Budget } from './stats';
@@ -160,6 +162,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setTransactions([]);
         setInbox([]);
         clearUnread().catch(() => {});
+        if (Platform.OS !== 'web') forgetSmsCapture().catch(() => {});
         setBudgets([]);
         setJars([]);
         setJarEntries([]);
@@ -222,12 +225,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
     };
     const sw = Platform.OS === 'web' && typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
     sw?.addEventListener('message', onSwMessage);
+    // Android: the SMS receiver saved payments while the app is open.
+    const smsSub = Platform.OS === 'web' ? null : DeviceEventEmitter.addListener(SMS_SYNCED, () => load());
     return () => {
       alive = false;
       supabase.removeChannel(channel);
       clearInterval(tick);
       sub.remove();
       sw?.removeEventListener('message', onSwMessage);
+      smsSub?.remove();
     };
   }, [userId, load, loadSoon, apply]);
 

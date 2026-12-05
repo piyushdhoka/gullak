@@ -88,10 +88,10 @@ describe('SMS capture from now on', () => {
 
   it('keeps bank SMS it cannot read on the phone only', async () => {
     await startSms('u1');
-    inbox.push({ address: 'VM-HDFCBK', body: 'Your A/c XX1234 has been debited for an e-mandate. -HDFC Bank', date: NOW + 1_000 });
+    inbox.push({ address: 'VM-HDFCBK', body: 'Rs.500 UPI mandate executed on HDFC Bank A/c XX1234', date: NOW + 1_000 });
     expect(await syncSms('u1')).toMatchObject({ sent: 0, unread: 1 });
     expect(invoke).not.toHaveBeenCalled();
-    expect(unread[0].body).toContain('e-mandate');
+    expect(unread[0].body).toContain('mandate');
   });
 
   it('does not skip a second SMS in the same millisecond', async () => {

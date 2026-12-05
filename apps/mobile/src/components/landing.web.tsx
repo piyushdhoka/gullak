@@ -641,7 +641,9 @@ export function PrivacyPage() {
               or card, UPI reference, method (UPI, card, ATM…), time, category and any note you add.
             </li>
             <li>
-              <strong>Each bank SMS:</strong> only when it arrived and whether it became a payment. Not its text.
+              <strong>Each bank SMS:</strong> when it arrived, whether it became a payment, and a one-way
+              fingerprint (a hash) used to spot the same SMS sent twice. Not its text, which can’t be rebuilt from the
+              fingerprint.
             </li>
             <li>
               <strong>What you set up:</strong> budgets, savings jars, the category you chose for a payee, your capture key
@@ -670,9 +672,10 @@ export function PrivacyPage() {
           <h2>How SMS are read on iPhone</h2>
           <p>
             Apps can’t read SMS on iPhone, so the Shortcut you set up sends each new message to Gullak over an encrypted
-            connection. Gullak reads it in memory and does not save it: personal messages are dropped at once, and a bank
-            SMS becomes the payment details above. If Gullak can’t read a bank SMS, it is sent back only to you, inside
-            your own end-to-end encrypted notification, so you can add it by hand. It is not stored anywhere.{' '}
+            connection. Gullak reads it in memory and does not save it: anything without an amount and banking words
+            (personal chats included) is dropped at once, and a bank SMS becomes the payment details above. If Gullak
+            can’t read a bank SMS, it is sent back only to you, inside your own end-to-end encrypted notification, and
+            kept only on your iPhone until you add or dismiss it. Our servers never keep it.{' '}
             <a href={`${code}/packages/core/src/ingest-core.ts`} target="_blank" rel="noopener">
               See the code
             </a>
@@ -697,6 +700,10 @@ export function PrivacyPage() {
               if Groq is unavailable, to write the answer. Nothing is sent until you ask.
             </li>
             <li>
+              <strong>Update check:</strong> the Android app asks GitHub for the newest version number. Nothing about
+              you is sent.
+            </li>
+            <li>
               <strong>No one else:</strong> no ads, no trackers, no analytics, and your data is never sold or shared.
             </li>
           </ul>
@@ -704,7 +711,8 @@ export function PrivacyPage() {
           <h2>Deleting your data</h2>
           <p>
             Settings › Delete Account removes your account and every payment, budget and jar, right away. Uninstalling the
-            Android app or removing the iPhone app deletes what was kept on that phone.
+            Android app or removing the iPhone app deletes what was kept on that phone. The Android app is excluded from
+            phone backups, so nothing it keeps is copied to Google Drive.
           </p>
 
           <h2>Changes and contact</h2>

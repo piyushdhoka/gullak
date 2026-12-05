@@ -15,6 +15,7 @@ android {
 }
 
 dependencies {
-  // On-device text recognition, model bundled in the app: works offline, the photo never leaves the phone.
-  implementation 'com.google.mlkit:text-recognition:16.0.1'
+  // On-device text recognition through Google Play services: the model is downloaded once by Play services
+  // (not shipped in the APK, ~12 MB smaller per CPU type). The photo is still read on the phone and never leaves it.
+  implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'
 }
