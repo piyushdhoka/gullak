@@ -9,19 +9,10 @@
 A free expense tracker for India. Your bank already texts you after every payment;<br/>
 Gullak turns that SMS into a sorted, totalled expense. No bank login, nothing to type.
 
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fgullak.sparkstudio.co.in&label=gullak.sparkstudio.co.in&up_message=live&style=for-the-badge&color=E8743B)](https://gullak.sparkstudio.co.in)
-[![Latest release](https://img.shields.io/github/v/release/piyushdhoka/gullak?style=for-the-badge&label=Android%20APK&logo=android&logoColor=white&color=3DDC84)](https://github.com/piyushdhoka/gullak/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/piyushdhoka/gullak/total?style=for-the-badge&label=downloads&color=1c0f0c)](https://github.com/piyushdhoka/gullak/releases)
-
-![iPhone](https://img.shields.io/badge/iPhone-web%20app%20%2B%20Shortcut-000000?style=flat-square&logo=apple&logoColor=white)
-![Android](https://img.shields.io/badge/Android-APK-3DDC84?style=flat-square&logo=android&logoColor=white)
-![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?style=flat-square&logo=expo&logoColor=white)
-![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?style=flat-square&logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Edge-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-235%20passing-brightgreen?style=flat-square&logo=vitest&logoColor=white)
-![SMS never stored](https://img.shields.io/badge/privacy-SMS%20never%20stored-8A2BE2?style=flat-square&logo=shieldsdotio&logoColor=white)
-[![License](https://img.shields.io/github/license/piyushdhoka/gullak?style=flat-square)](LICENSE)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fgullak.sparkstudio.co.in&label=website&up_message=live&style=flat-square&color=D2461E)](https://gullak.sparkstudio.co.in)
+[![Android APK](https://img.shields.io/github/v/release/piyushdhoka/gullak?style=flat-square&label=android%20apk&logo=android&logoColor=white&color=3DDC84)](https://github.com/piyushdhoka/gullak/releases/latest)
+[![Privacy](https://img.shields.io/badge/privacy-SMS%20never%20stored-1c0f0c?style=flat-square)](https://gullak.sparkstudio.co.in/privacy)
+[![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev)
 
 [**Get Gullak**](https://gullak.sparkstudio.co.in/install) · [How it works](https://gullak.sparkstudio.co.in/how-it-works) · [Features](https://gullak.sparkstudio.co.in/features) · [Privacy](https://gullak.sparkstudio.co.in/privacy) · [FAQ](https://gullak.sparkstudio.co.in/faq)
 
