@@ -1,4 +1,5 @@
-# Gullak: the public website is open to crawlers; the signed-in app screens are not.
+# Gullak: the public website is open to every crawler, search engines and AI assistants alike;
+# the signed-in app screens are not. A plain-text summary for language models: /llms.txt (/llms-full.txt).
 User-agent: *
 Allow: /
 Disallow: /activity
@@ -16,5 +17,7 @@ Disallow: /ask
 Disallow: /sign-in
 Disallow: /sign-up
 Disallow: /forgot-password
+Disallow: /_sitemap
+Disallow: /ingest
 
 Sitemap: https://gullak.sparkstudio.co.in/sitemap.xml

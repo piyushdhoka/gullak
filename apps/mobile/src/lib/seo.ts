@@ -5,7 +5,7 @@
 
 import type { Metadata } from 'expo-router/server';
 
-import { APP_NAME, MAKER } from './app';
+import { APK_URL, APP_NAME, MAKER, MAKERS, TAGLINE_EN, WORDMARK_TEXT } from './app';
 
 export const SITE_URL = 'https://gullak.sparkstudio.co.in';
 export const OG_IMAGE = {
@@ -20,38 +20,44 @@ export const SITE_DESCRIPTION =
 
 export type PageKey = 'home' | 'how-it-works' | 'features' | 'faq' | 'install' | 'privacy';
 
-export const PAGES: Record<PageKey, { path: string; title: string; description: string }> = {
+export const PAGES: Record<PageKey, { path: string; name: string; title: string; description: string }> = {
   home: {
     path: '/',
+    name: 'Home',
     title: 'Gullak: expense tracker that reads your bank SMS',
     description: SITE_DESCRIPTION,
   },
   'how-it-works': {
     path: '/how-it-works',
+    name: 'How it works',
     title: 'How Gullak works: bank SMS to sorted expenses',
     description:
       'You pay, your bank sends its usual SMS, your phone passes it on (the Android app reads it on the phone; on iPhone a Shortcut forwards it), and Gullak sorts the amount, payee and category for you.',
   },
   features: {
     path: '/features',
+    name: 'Features',
     title: 'Features: automatic expenses, budgets, jars and Gullu',
     description:
       'Automatic categories from bank SMS, a notification for every payment, budgets that fill up, savings jars, and Gullu, a chat assistant for your spending. No bank login.',
   },
   faq: {
     path: '/faq',
+    name: 'FAQ',
     title: 'Gullak FAQ: privacy, banks, Android and installing',
     description:
       'Does Gullak read personal messages? Which banks work? Is there an Android app? Short answers.',
   },
   install: {
     path: '/install',
+    name: 'Install',
     title: 'Install Gullak on iPhone or Android',
     description:
       'iPhone: open Gullak in Safari, tap Share, Add to Home Screen. Android: download the Gullak app and turn on bank SMS.',
   },
   privacy: {
     path: '/privacy',
+    name: 'Privacy policy',
     title: 'Privacy policy · Gullak never stores your SMS',
     description:
       'Gullak keeps the payment an SMS describes, never the SMS. On Android the SMS is read on your phone. Open source, no ads, no trackers.',
@@ -149,26 +155,72 @@ export const INSTALL_STEPS = [
   { name: 'Create your account', text: 'Open Gullak from your Home Screen and create your account.' },
 ];
 
+export const INSTALL_STEPS_ANDROID = [
+  { name: 'Download the app', text: 'Tap Download for Android. It saves gullak.apk.' },
+  { name: 'Install it', text: 'Open the file. If Android asks, allow your browser to install unknown apps, then tap Install.' },
+  {
+    name: 'Turn on bank SMS',
+    text: 'Open Gullak, sign in, and turn on Read bank SMS in Setup. Payments then appear on their own, even with the app closed.',
+  },
+];
+
 /* ---------------- JSON-LD ---------------- */
 
 const person = { '@type': 'Person', ...maker };
+const people = MAKERS.map((m) => ({ '@type': 'Person', name: m.name, ...(m.url ? { url: m.url } : {}) }));
+const REPO_URL = 'https://github.com/piyushdhoka/gullak';
+const org = { '@id': `${SITE_URL}/#org` };
 
-export function webApplicationLd() {
+/** The app itself: free, Android (an APK from this site) and iPhone (a Home Screen web app). */
+export function appLd() {
   return {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+    '@type': ['MobileApplication', 'WebApplication'],
     '@id': `${SITE_URL}/#app`,
     name: APP_NAME,
+    alternateName: WORDMARK_TEXT,
     url: `${SITE_URL}/`,
     description: SITE_DESCRIPTION,
+    slogan: TAGLINE_EN,
     applicationCategory: 'FinanceApplication',
-    operatingSystem: 'iOS, Web',
-    browserRequirements: 'Safari on iPhone (installs to the Home Screen); Android app downloaded from the website',
+    applicationSubCategory: 'Expense tracker',
+    operatingSystem: 'Android, iOS',
+    downloadUrl: APK_URL,
+    installUrl: `${SITE_URL}/install`,
+    browserRequirements: 'iPhone: Safari (adds Gullak to the Home Screen). Android: the Gullak app (APK).',
+    countriesSupported: 'IN',
     inLanguage: 'en-IN',
+    isAccessibleForFree: true,
     image: OG_IMAGE.url,
+    screenshot: OG_IMAGE.url,
+    featureList: [
+      'Expenses recorded automatically from bank SMS',
+      'Works with GPay, PhonePe, Paytm, CRED, BHIM and cards',
+      'A notification for every payment',
+      'Budgets per category',
+      'Savings jars',
+      'Gullu, a chat assistant for your spending',
+      'No bank login; SMS text is never stored',
+    ],
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
-    creator: person,
-    author: person,
+    creator: people,
+    author: people,
+    publisher: org,
+  };
+}
+
+/** The site (gives search results the site name "Gullak"). */
+export function websiteLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    name: APP_NAME,
+    alternateName: [WORDMARK_TEXT, 'Gullak expense tracker'],
+    url: `${SITE_URL}/`,
+    description: SITE_DESCRIPTION,
+    inLanguage: 'en-IN',
+    publisher: org,
   };
 }
 
@@ -180,7 +232,20 @@ export function organizationLd() {
     name: APP_NAME,
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/icon-512.png`,
-    founder: person,
+    sameAs: [REPO_URL],
+    founder: people,
+  };
+}
+
+/** Home › this page, for the page's breadcrumb trail in search results. */
+export function breadcrumbLd(key: Exclude<PageKey, 'home'>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: APP_NAME, item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: PAGES[key].name, item: `${SITE_URL}${PAGES[key].path}` },
+    ],
   };
 }
 

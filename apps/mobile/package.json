@@ -10,8 +10,9 @@
     "web": "expo start --web",
     "android": "expo run:android",
     "ios": "expo start --ios",
-    "prebuild:web": "node scripts/copy-ocr.mjs",
+    "prebuild:web": "node scripts/copy-ocr.mjs && node scripts/seo.mjs sitemap",
     "build:web": "expo export -p web --clear",
+    "postbuild:web": "node scripts/seo.mjs clean",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "icons": "node scripts/assets.mjs"

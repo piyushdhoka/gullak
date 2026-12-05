@@ -1,36 +1,27 @@
 # Gullak
 
-> Gullak is a free expense tracker for people in India. It reads the SMS your bank already sends (forwarded by an iPhone Shortcut, or read on the phone by the Android app) and turns each one into a sorted, totalled expense, so there is nothing to type. SMS text is never stored. No bank login. It installs from Safari on iPhone as a Home Screen app; Android gets an app downloaded from the website.
+> Gullak (written Gulलक) is a free expense tracker for India, on Android and iPhone. It turns the SMS your bank already sends after every payment (UPI with GPay, PhonePe, Paytm, CRED or BHIM; cards; NEFT/IMPS; ATM) into a sorted, totalled expense, so there is nothing to type. No bank login, and the text of an SMS is never stored. Android: an app downloaded from the website that reads bank SMS on the phone. iPhone: added to the Home Screen from Safari, with a Shortcuts automation that forwards bank SMS.
 
-Made by [Piyush Dhoka](https://piyush.sparkstudio.co.in/), [Vedant Pandhare](https://vedant.sparkstudio.co.in/) and [Aadarsh Pathre](https://aadarsh.sparkstudio.co.in/).
+Gullak is open source (MIT) and made by [Piyush Dhoka](https://piyush.sparkstudio.co.in/), [Vedant Pandhare](https://vedant.sparkstudio.co.in/) and [Aadarsh Pathre](https://aadarsh.sparkstudio.co.in/). Website: https://gullak.sparkstudio.co.in. It is not on the Play Store or App Store.
 
-## How it works
-- You pay with GPay, PhonePe, Paytm, CRED, BHIM or a card, and your bank sends its usual SMS.
-- A Shortcuts automation on your iPhone forwards that SMS to Gullak. It runs on its own.
-- Gullak reads the amount, payee and category, skips duplicates, and sends a notification. If it cannot tell a payee (for example a chai stall's QR code), it asks you once.
-
-## Privacy
-- Only messages that look like bank or payment SMS are kept. Personal messages are dropped immediately without being stored.
-- No bank login, no bank passwords and no account linking.
-- Runs on Gullak's own server, not an ad network.
-
-## Install (iPhone)
-1. Open https://gullak.sparkstudio.co.in in Safari on your iPhone.
-2. Tap Share, choose Add to Home Screen, then Add.
-3. Open Gullak from the Home Screen and create your account.
-It updates itself and does not expire.
-
-## Features
-- Automatic categories for UPI, card, NEFT/IMPS, ATM and salary SMS from major Indian banks (HDFC, SBI, ICICI, Axis, Kotak, Yes, IDFC FIRST and more).
-- A notification for every payment, budgets per category, Gullak Jars for savings goals, and Gullu, a chat assistant for your spending.
-- UPI Lite and cash usually send no SMS, so those are added by hand.
+Key facts:
+- Price: free, no ads.
+- Works with any Indian bank that sends payment SMS, including HDFC, SBI, ICICI, Axis, Kotak, Yes Bank and IDFC FIRST (20+ banks).
+- About 5 seconds from the bank SMS to a sorted payment and a notification.
+- UPI Lite and cash payments usually send no SMS, so those are added by hand.
 
 ## Pages
-- [Home](https://gullak.sparkstudio.co.in/): what Gullak is.
-- [How it works](https://gullak.sparkstudio.co.in/how-it-works): the three steps.
-- [Features](https://gullak.sparkstudio.co.in/features): categories, budgets, jars, Gullu, privacy.
-- [FAQ](https://gullak.sparkstudio.co.in/faq): privacy, banks, Android, UPI Lite.
-- [Install](https://gullak.sparkstudio.co.in/install): add Gullak to your iPhone.
+- [Home](https://gullak.sparkstudio.co.in/): what Gullak is and how it looks.
+- [How it works](https://gullak.sparkstudio.co.in/how-it-works): you pay, your phone passes the bank SMS on, Gullak sorts it.
+- [Features](https://gullak.sparkstudio.co.in/features): automatic categories, a notification per payment, budgets, Gullak Jars, Gullu the chat assistant.
+- [Install](https://gullak.sparkstudio.co.in/install): download the Android app, or add Gullak to an iPhone Home Screen.
+- [FAQ](https://gullak.sparkstudio.co.in/faq): personal messages, supported banks, Android, UPI Lite and cash.
+- [Privacy policy](https://gullak.sparkstudio.co.in/privacy): exactly what is stored, what never is, and who else sees it.
+
+## Download
+- [Gullak for Android (APK)](https://github.com/piyushdhoka/gullak/releases/latest/download/gullak.apk): the newest version, always at this address.
+- [iPhone](https://gullak.sparkstudio.co.in/install): open the site in Safari, tap Share, then Add to Home Screen.
 
 ## Optional
-- [Full text for LLMs](https://gullak.sparkstudio.co.in/llms-full.txt)
+- [Full text for LLMs](https://gullak.sparkstudio.co.in/llms-full.txt): every page's facts in one file.
+- [Source code](https://github.com/piyushdhoka/gullak): the app, the website and the server code.

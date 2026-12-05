@@ -16,7 +16,8 @@
     "lint": "npm --workspace @gullak/mobile run lint",
     "typecheck": "npm --workspace @gullak/mobile run typecheck && tsc -p packages/core/tsconfig.json && tsc -p supabase/functions/tsconfig.json",
     "db:types": "echo Generate with the Supabase MCP or: npx supabase gen types typescript --project-id rupjxysgksruhhlokbvx > packages/core/src/database.types.ts",
-    "deploy": "powershell -ExecutionPolicy Bypass -File infra/deploy.ps1"
+    "deploy": "powershell -ExecutionPolicy Bypass -File infra/deploy.ps1",
+    "stats": "node infra/stats.mjs"
   },
   "devDependencies": {
     "vitest": "^5.1.1",

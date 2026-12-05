@@ -1,8 +1,10 @@
 {
   "name": "Gulलक · Gullak",
   "short_name": "Gulलक",
-  "description": "Every rupee you spend, recorded on its own.",
+  "description": "Every rupee you spend, recorded on its own: an expense tracker that reads your bank SMS.",
+  "categories": ["finance", "productivity"],
   "lang": "en-IN",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

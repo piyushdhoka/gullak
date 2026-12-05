@@ -1,41 +1,72 @@
 # Gullak (full text)
 
-Gullak is a free expense tracker for India, made by Piyush Dhoka (https://piyush.sparkstudio.co.in/), Vedant Pandhare (https://vedant.sparkstudio.co.in/) and Aadarsh Pathre (https://aadarsh.sparkstudio.co.in/). Tagline: "Every rupee, sorted on its own." It reads bank SMS (forwarded by an iPhone Shortcut, or read on the phone by the Android app) and sorts each payment automatically. SMS text is never stored. No bank login. Installs from Safari on iPhone; on Android it is an app downloaded from the website.
+> Gullak (written Gulलक) is a free expense tracker for India, on Android and iPhone. It turns the SMS your bank already sends after every payment into a sorted, totalled expense. No bank login, and the text of an SMS is never stored. Website: https://gullak.sparkstudio.co.in
+
+Tagline: "Every rupee you spend, recorded on its own." Gullak is open source (MIT, https://github.com/piyushdhoka/gullak) and made by Piyush Dhoka (https://piyush.sparkstudio.co.in/), Vedant Pandhare (https://vedant.sparkstudio.co.in/) and Aadarsh Pathre (https://aadarsh.sparkstudio.co.in/). The name is Hindi for a clay piggy bank. It is free, has no ads, and is not on the Play Store or App Store: Android users download the app from the website, iPhone users add it to the Home Screen from Safari.
 
 ## How it works
-1. You pay. GPay, PhonePe, a card, anything. Your bank sends its usual SMS a moment later.
-2. Your iPhone passes it on. A Shortcuts automation forwards the message to Gullak. It runs on its own: no tap, no app to open.
-3. Gullak sorts it. Amount, payee and category are read out, duplicates skipped, and a notification confirms it.
+1. You pay. GPay, PhonePe, Paytm, CRED, BHIM, a card, anything. Your bank sends its usual SMS a moment later.
+2. Your phone passes it on. On Android, the Gullak app reads the bank SMS on your phone, even when the app is closed. On iPhone, a Shortcuts automation forwards it. Either way: no tap, no app to open.
+3. Gullak sorts it. Amount, payee and category are read out, duplicates skipped, and a notification confirms it, about 5 seconds after the SMS.
 
-## FAQ
-Q: Does Gullak read my personal messages?
-A: Your iPhone forwards incoming messages, and Gullak keeps only the ones that look like bank or payment SMS. Everything else is dropped immediately, without being saved.
+If Gullak can't tell who a payee is (a QR code such as paytmqr2810… is not a name), it asks once; every past and future payment to that payee follows the choice.
 
-Q: Which banks and apps does it work with?
-A: Any UPI app (GPay, PhonePe, Paytm, CRED, BHIM) and cards, because it reads the SMS your bank sends. HDFC, SBI, ICICI, Axis, Kotak, Yes, IDFC FIRST and more are supported. If a message is not understood, it is kept aside so nothing is lost.
+## Features
+- Reads the SMS, not your bank account: amount, payee, account and UPI reference are picked out of the message. 20+ Indian banks and 90+ merchants recognised.
+- Automatic categories (Food, Groceries, Shopping, Travel, Bills and more), with one-tap review for payments Gullak isn't sure about.
+- A notification for every payment.
+- Summary: spent and received this month, daily average, projection, comparison with last month, top categories and merchants, and a 6-month trend.
+- Budgets per category that fill up with each payment and warn when you're on pace to go over.
+- Subscriptions and repeat payments, with the next expected date.
+- Gullak Jars: savings goals shown as a clay pot that fills with coins and sprouts when full.
+- Gullu: a chat assistant inside Gullak that answers questions about your spending in plain words ("How much did I spend on food this month?").
+- Cash and manual entries, and scanning a printed bill (read on the phone, never uploaded).
+- Light and dark themes.
 
-Q: Is it on Android?
-A: Yes. Download the Gullak app from https://gullak.sparkstudio.co.in/install. It reads bank SMS on the phone and records each payment within seconds, even with the app closed.
-
-
-Q: What about UPI Lite and cash?
-A: UPI Lite payments usually do not send an SMS, so they cannot be picked up automatically. You can add those by hand.
+## Install on Android
+1. Tap Download for Android on https://gullak.sparkstudio.co.in/install. It saves gullak.apk (the newest version is always at https://github.com/piyushdhoka/gullak/releases/latest/download/gullak.apk).
+2. Open the file. If Android asks, allow your browser to install unknown apps, then tap Install.
+3. Open Gullak, sign in, and turn on Read bank SMS in Setup. Payments then appear on their own, even with the app closed.
+The app tells you when a new version is out.
 
 ## Install on iPhone
 1. Open https://gullak.sparkstudio.co.in in Safari on your iPhone.
 2. Tap Share, choose Add to Home Screen, then Add.
-3. Open Gullak from your Home Screen and create your account.
+3. Open Gullak from your Home Screen and create your account. Setup then walks you through the Shortcuts automation that forwards bank SMS.
+It updates itself and does not expire.
 
-## Features
-- Automatic categories from bank SMS.
-- A notification for every payment.
-- Budgets per category that fill up with each payment.
-- Gullak Jars: savings goals shown as a clay pot that fills with coins.
-- Gullu: a chat assistant that answers questions about your spending.
+## FAQ
+Q: What is Gullak?
+A: A free expense tracker for India. Your bank already texts you after every payment; Gullak turns that SMS into a sorted, totalled expense, with budgets, savings jars and Gullu, a chat that answers questions about your spending. No bank login, nothing to type.
+
+Q: Does Gullak read my personal messages?
+A: No. Gullak never stores the text of any SMS. On Android the app reads only bank senders, on your phone, and sends just the payment. On iPhone your Shortcut forwards messages; personal ones are dropped at once and bank ones become a payment, with the SMS itself not saved.
+
+Q: Which banks and apps does it work with?
+A: Any UPI app (GPay, PhonePe, Paytm, CRED, BHIM) and cards, because it reads the SMS your bank sends. HDFC, SBI, ICICI, Axis, Kotak, Yes, IDFC FIRST and more are supported. If a bank SMS isn't understood, you get it back on your phone to add by hand, so nothing is lost.
+
+Q: Is it on Android?
+A: Yes. Download the Gullak app from https://gullak.sparkstudio.co.in/install. It reads bank SMS on your phone and records each payment within seconds, even with the app closed.
+
+Q: What about UPI Lite and cash?
+A: UPI Lite payments usually don't send an SMS, so they can't be picked up automatically. You can add those by hand.
+
+Q: Does it cost anything?
+A: No. Gullak is free, with no ads.
+
+## Privacy (summary of https://gullak.sparkstudio.co.in/privacy)
+- Stored: your email and a hashed password; each payment (amount, payee and UPI ID, bank, last digits of the account or card, UPI reference, method, time, category, your note); for each bank SMS only when it arrived and a one-way fingerprint to skip duplicates; your budgets, jars and category choices.
+- Never stored: the text of any SMS, receipt photos, your Gullu chats (they stay on your phone), bank passwords, card numbers, CVVs, OTPs or UPI PINs.
+- Android reads only bank senders, on the phone; the SMS never leaves it. iPhone's Shortcut sends each new message over an encrypted connection; it is read in memory and not saved.
+- Shared only when needed: a new shop's name and UPI ID may go to Google Gemini to suggest a category; a question you ask Gullu goes to Groq (or Gemini) with the totals needed to answer it.
+- Settings › Delete Account removes everything right away.
 
 ## Links
-- https://gullak.sparkstudio.co.in/
-- https://gullak.sparkstudio.co.in/how-it-works
-- https://gullak.sparkstudio.co.in/features
-- https://gullak.sparkstudio.co.in/faq
-- https://gullak.sparkstudio.co.in/install
+- Home: https://gullak.sparkstudio.co.in/
+- How it works: https://gullak.sparkstudio.co.in/how-it-works
+- Features: https://gullak.sparkstudio.co.in/features
+- Install: https://gullak.sparkstudio.co.in/install
+- FAQ: https://gullak.sparkstudio.co.in/faq
+- Privacy policy: https://gullak.sparkstudio.co.in/privacy
+- Android app (APK): https://github.com/piyushdhoka/gullak/releases/latest/download/gullak.apk
+- Source code: https://github.com/piyushdhoka/gullak

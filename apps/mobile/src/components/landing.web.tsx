@@ -15,7 +15,7 @@ import { router, type Href } from 'expo-router';
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode, type RefObject } from 'react';
 
 import { APK_URL, APP_NAME, MAKERS, WORDMARK } from '@/lib/app';
-import { faqLd, FAQS, howToLd, INSTALL_STEPS, organizationLd, PAGES, STEPS, webApplicationLd, type PageKey } from '@/lib/seo';
+import { appLd, breadcrumbLd, faqLd, FAQS, howToLd, INSTALL_STEPS, INSTALL_STEPS_ANDROID, organizationLd, PAGES, STEPS, websiteLd, type PageKey } from '@/lib/seo';
 import { CategoryTile, MerchantTile } from '@/components/txn-row';
 import { Glyph } from '@/ui/glyphs';
 import { useColors } from '@/ui/theme';
@@ -139,7 +139,7 @@ function Site({
   useSmoothWheel(ref);
   return (
     <div className={styles.page} ref={ref}>
-      {ld.map((d, i) => (
+      {(page === 'home' ? ld : [...ld, breadcrumbLd(page)]).map((d, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, '\\u003c') }} />
       ))}
       <nav className={styles.nav} aria-label={APP_NAME}>
@@ -278,7 +278,7 @@ export function Landing() {
   useRise(pageRef, riseRef);
   const dark = useDarkScheme();
   return (
-    <Site page="home" ld={[webApplicationLd(), organizationLd()]} pageRef={pageRef}>
+    <Site page="home" ld={[appLd(), websiteLd(), organizationLd()]} pageRef={pageRef}>
       <header className={styles.hero}>
         <div className={styles.heroText}>
           <p className={styles.badge}>
@@ -583,7 +583,12 @@ export function FaqPage() {
 /** "/install": iPhone steps (Safari) and Android steps (the APK). Each phone sees only its own. */
 export function InstallPage() {
   return (
-    <Site page="install" ld={[howToLd('How to add Gullak to your iPhone', INSTALL_STEPS, '/install')]}>
+    <Site
+      page="install"
+      ld={[
+        howToLd('How to add Gullak to your iPhone', INSTALL_STEPS, '/install'),
+        howToLd('How to install Gullak on Android', INSTALL_STEPS_ANDROID, '/install'),
+      ]}>
       <main className={styles.subpage}>
         <PageHead
           id="install-title"

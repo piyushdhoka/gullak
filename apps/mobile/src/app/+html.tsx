@@ -1,6 +1,8 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
+import { ANALYTICS_SETUP, UMAMI } from '@/lib/analytics';
+
 // Web-only root HTML (static rendering). Runs in Node, no browser APIs here.
 
 // Runs before the first paint: tags the page with the phone's OS so the website shows one install path
@@ -10,7 +12,7 @@ const DETECT_OS = `(function(){try{var u=navigator.userAgent,d=document.document
 export default function Root({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext();
   return (
-    <html lang="en" {...htmlAttributes} suppressHydrationWarning>
+    <html lang="en-IN" {...htmlAttributes} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <script dangerouslySetInnerHTML={{ __html: DETECT_OS }} />
@@ -36,6 +38,10 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="theme-color" content="#FCEFD9" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#140C09" media="(prefers-color-scheme: dark)" />
         <meta name="format-detection" content="telephone=no" />
+
+        {/* Website analytics (Umami): public pages and download taps only, live site only. See src/lib/analytics.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: ANALYTICS_SETUP }} />
+        <script defer src={UMAMI.src} data-website-id={UMAMI.websiteId} data-domains={UMAMI.domain} data-before-send="gullakBeforeSend" />
 
         <ScrollViewStyleReset />
         {headNodes}
