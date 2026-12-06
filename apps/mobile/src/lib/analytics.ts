@@ -6,6 +6,7 @@
 //   download-android   a "Download for Android" link (the APK) was tapped           { page, label }
 //   download-iphone    an "Add to iPhone" button was tapped                          { page }
 //   get-gullak         the nav's "Get Gullak" button was tapped                     { page, os }
+//   github-star        a "Star on GitHub" link was tapped (the nav pill or the page)  { page, from }
 //   iphone-installed   Gullak was opened from an iPhone Home Screen for the first time (once per install)
 //
 // Finished Android downloads are also counted by GitHub itself: `npm run stats`.
@@ -45,6 +46,7 @@ document.addEventListener('click',function(e){
   var href=a.getAttribute('href'),page=location.pathname,label=(a.textContent||'').trim().slice(0,40);
   if(href===APK)track('download-android',{page:page,label:label});
   else if(href==='/install'){if(a.closest('nav'))track('get-gullak',{page:page,os:os()});else track('download-iphone',{page:page});}
+  else if(a.getAttribute('data-star')!==null)track('github-star',{page:page,from:a.closest('nav')?'nav':'page'});
 },true);
 addEventListener('load',function(){
   if(!standalone()||os()!=='ios'||!window.umami)return;

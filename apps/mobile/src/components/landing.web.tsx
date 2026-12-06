@@ -154,6 +154,7 @@ function Site({
             </SiteLink>
           ))}
         </div>
+        <NavStar />
         <SiteLink className={styles.navCta} href="/install">
           Get Gullak
         </SiteLink>
@@ -821,6 +822,125 @@ function Band({ className, waves = 7, dots = true }: { className?: string; waves
       <path d={d} stroke="currentColor" strokeWidth={2.2} fill="none" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       {dots ? Array.from({ length: waves }, (_, i) => <circle key={i} cx={i * 20 + 15} cy={3} r={1.8} fill="currentColor" />) : null}
     </svg>
+  );
+}
+
+/* ---------------- GitHub stars ---------------- */
+
+const REPO_API = 'https://api.github.com/repos/piyushdhoka/gullak';
+const STARS_KEY = 'gullak.stars';
+/** GitHub allows 60 unsigned API calls an hour per visitor, so the count is kept for an hour. */
+const STARS_TTL = 60 * 60 * 1000;
+let starsRequest: Promise<number | null> | null = null;
+
+/** The repo's star count: one request per page load, shared by every star on the page. null if GitHub can't be reached. */
+function loadStars() {
+  starsRequest ??= (async () => {
+    let cached: { n: number; at: number } | null = null;
+    try {
+      cached = JSON.parse(localStorage.getItem(STARS_KEY) ?? 'null');
+    } catch {}
+    if (cached && Date.now() - cached.at < STARS_TTL) return cached.n;
+    try {
+      const res = await fetch(REPO_API, { headers: { Accept: 'application/vnd.github+json' } });
+      if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+      const n: unknown = (await res.json()).stargazers_count;
+      if (typeof n !== 'number') throw new Error('No star count in the answer');
+      try {
+        localStorage.setItem(STARS_KEY, JSON.stringify({ n, at: Date.now() }));
+      } catch {}
+      return n;
+    } catch {
+      return cached?.n ?? null;
+    }
+  })();
+  return starsRequest;
+}
+
+/** undefined while loading (and in the static HTML), null if GitHub couldn't be reached, else the count. */
+function useRepoStars() {
+  const [stars, setStars] = useState<number | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    void loadStars().then((n) => {
+      if (live) setStars(n);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return stars;
+}
+
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+/** The GitHub mark (Simple Icons, CC0). */
+function GitHubMark({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden focusable="false" className={styles.ghMark}>
+      <path
+        fill="currentColor"
+        d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.4-.5-1.6.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"
+      />
+    </svg>
+  );
+}
+
+/* A 9×9 pixel star ('#' gold, '+' highlight), drawn on an 11×11 grid with a one-pixel dark outline around it. */
+const STAR_ROWS = ['....#....', '...#+#...', '...#+#...', '###++####', '.#######.', '..#####..', '..#####..', '.###.###.', '.##...##.'];
+const STAR_PATHS = (() => {
+  const at = (x: number, y: number) => STAR_ROWS[y - 1]?.[x - 1] ?? '.';
+  const cell = (x: number, y: number) => `M${x} ${y}h1v1h-1z`;
+  let fill = '';
+  let hi = '';
+  let edge = '';
+  for (let y = 0; y < 11; y++) {
+    for (let x = 0; x < 11; x++) {
+      const c = at(x, y);
+      if (c === '#') fill += cell(x, y);
+      else if (c === '+') hi += cell(x, y);
+      else if ([-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => at(x + dx, y + dy) !== '.'))) edge += cell(x, y);
+    }
+  }
+  return { fill, hi, edge };
+})();
+
+/** A gold pixel star with a dark outline; `hollow` draws only the outline, in the text colour (the empty slot). */
+function PixelStar({ size = 24, hollow, className }: { size?: number; hollow?: boolean; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 11 11" aria-hidden focusable="false" shapeRendering="crispEdges" className={className}>
+      <path d={STAR_PATHS.edge} fill={hollow ? 'currentColor' : '#1C0F0C'} />
+      {hollow ? null : (
+        <>
+          <path d={STAR_PATHS.fill} fill="#F5A90F" />
+          <path d={STAR_PATHS.hi} fill="#FFE08A" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** The nav's "Star on GitHub" button: GitHub mark | gold star and the live count. On every page. */
+function NavStar() {
+  const stars = useRepoStars();
+  const known = typeof stars === 'number';
+  return (
+    <a
+      className={styles.navStar}
+      href={REPO_URL}
+      target="_blank"
+      rel="noopener"
+      data-star=""
+      aria-label={known ? `Star Gullak on GitHub (${stars} ${stars === 1 ? 'star' : 'stars'})` : 'Star Gullak on GitHub'}>
+      <span className={styles.navStarLabel}>
+        <GitHubMark size={18} />
+        <span className={styles.navStarWord}>Star</span>
+      </span>
+      <span className={styles.navStarCount}>
+        <PixelStar size={16} />
+        {known ? compact.format(stars) : null}
+      </span>
+    </a>
   );
 }
 

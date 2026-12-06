@@ -51,16 +51,21 @@ describe('analytics setup', () => {
     expect(home.beforeSend('event', { url: '/', name: 'iphone-installed' })).toBeTruthy();
   });
 
-  it('turns download taps into events', () => {
+  it('turns download and star taps into events', () => {
     const { tracked, tap } = run({ os: 'android' });
     tap({ href: APK_URL }, false, 'Download for Android');
     tap({ href: '/install' }, false, 'Add to iPhone');
     tap({ href: '/install' }, true, 'Get Gullak');
     tap({ href: '/faq' });
+    tap({ href: 'https://github.com/piyushdhoka/gullak', 'data-star': '' }, true);
+    tap({ href: 'https://github.com/piyushdhoka/gullak', 'data-star': '' });
+    tap({ href: 'https://github.com/piyushdhoka/gullak' }, false, 'Source code');
     expect(tracked).toEqual([
       ['download-android', { page: '/install', label: 'Download for Android' }],
       ['download-iphone', { page: '/install' }],
       ['get-gullak', { page: '/install', os: 'android' }],
+      ['github-star', { page: '/install', from: 'nav' }],
+      ['github-star', { page: '/install', from: 'page' }],
     ]);
   });
 

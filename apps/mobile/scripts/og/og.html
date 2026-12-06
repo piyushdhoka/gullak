@@ -1,0 +1,195 @@
+<!doctype html>
+<!--
+  The link-preview image (public/og.png), 1200×630. Rendered by scripts/og.mjs with headless Edge/Chrome:
+    npm run og      (from apps/mobile)
+  Everything that matters sits in the middle 630×630, so square crops (WhatsApp's small preview, iMessage,
+  Slack, Telegram) still show the mascot, the wordmark and the line. Same fonts and colours as the website.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Jersey 10';
+        src: url('../../public/fonts/jersey-10.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: Geist;
+        src: url('../../public/fonts/geist-latin.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: 'Noto Sans Devanagari';
+        src: url('../../public/fonts/noto-devanagari.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fcefd9;
+        color: #1c0f0c;
+        font-family: Geist, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* A faint pixel grid, like graph paper under the pot: texture without noise. */
+      body::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(122, 62, 30, 0.06) 2px, transparent 2px),
+          linear-gradient(90deg, rgba(122, 62, 30, 0.06) 2px, transparent 2px);
+        background-size: 42px 42px;
+        background-position: center;
+        -webkit-mask: radial-gradient(ellipse 62% 70% at 50% 46%, transparent 40%, #000 100%);
+        mask: radial-gradient(ellipse 62% 70% at 50% 46%, transparent 40%, #000 100%);
+      }
+
+      .brand {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-top: -6px;
+      }
+
+      .mascot {
+        width: 168px;
+        height: 168px;
+        image-rendering: auto;
+      }
+
+      .wordmark {
+        font-family: 'Jersey 10', sans-serif;
+        font-size: 150px;
+        line-height: 0.8;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        padding-top: 18px;
+      }
+
+      .wordmark .hi {
+        font-family: 'Noto Sans Devanagari', sans-serif;
+        font-weight: 700;
+        font-size: 0.74em;
+        margin-left: 0.04em;
+      }
+
+      .line {
+        position: relative;
+        margin-top: 26px;
+        font-family: 'Jersey 10', sans-serif;
+        font-size: 52px;
+        line-height: 1;
+        color: #1c0f0c;
+      }
+
+      .line b {
+        font-weight: 400;
+        color: #d2461e;
+      }
+
+      .chips {
+        position: relative;
+        display: flex;
+        gap: 14px;
+        margin-top: 30px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 18px 9px 15px;
+        border-radius: 999px;
+        background: #fffaf2;
+        border: 2.5px solid #1c0f0c;
+        box-shadow: 3px 3px 0 #1c0f0c;
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .dot {
+        width: 13px;
+        height: 13px;
+        border-radius: 3px;
+        border: 2.5px solid #1c0f0c;
+        background: #2e9a2b;
+      }
+
+      .dot.coin {
+        background: #f5a90f;
+      }
+
+      .dot.clay {
+        background: #d2461e;
+      }
+
+      /* The clay band with the cream wave, as at the foot of every page. */
+      .band {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 30px;
+        background: #d2461e;
+        border-top: 2.5px solid #1c0f0c;
+      }
+
+      .band svg {
+        position: absolute;
+        top: 7px;
+        left: 0;
+        width: 100%;
+        height: 14px;
+        color: #f7ddb0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <img class="mascot" src="../../public/mascot-384.png" alt="" />
+      <div class="wordmark">Gul<span class="hi" lang="hi">लक</span></div>
+    </div>
+    <p class="line">Every rupee, <b>sorted on its own.</b></p>
+    <div class="chips">
+      <span class="chip"><span class="dot"></span>Free for iPhone &amp; Android</span>
+      <span class="chip"><span class="dot clay"></span>No bank login</span>
+    </div>
+    <div class="band" aria-hidden="true">
+      <svg viewBox="0 0 1200 14" preserveAspectRatio="none" id="wave"></svg>
+    </div>
+    <script>
+      // The wave: the same curve and dots as the site's Band, 60 waves across.
+      const waves = 60;
+      let d = 'M0 7';
+      let dots = '';
+      for (let i = 0; i < waves; i++) {
+        const x = i * 20;
+        d += ` Q${x + 5} 1 ${x + 10} 7 Q${x + 15} 13 ${x + 20} 7`;
+        dots += `<circle cx="${x + 15}" cy="3" r="1.8" fill="currentColor"/>`;
+      }
+      document.getElementById('wave').innerHTML =
+        `<path d="${d}" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>` + dots;
+    </script>
+  </body>
+</html>

@@ -8,11 +8,18 @@ import type { Metadata } from 'expo-router/server';
 import { APK_URL, APP_NAME, MAKER, MAKERS, TAGLINE_EN, WORDMARK_TEXT } from './app';
 
 export const SITE_URL = 'https://gullak.sparkstudio.co.in';
+/**
+ * The link-preview image, built by `npm run og` from scripts/og/og.html. 1200×630 PNG under 300 KB, content kept
+ * in the middle square: shows on WhatsApp, iMessage, X, LinkedIn, Facebook, Slack, Discord and Telegram.
+ * Social sites cache it by URL: give a changed image a new file name.
+ */
 export const OG_IMAGE = {
-  url: `${SITE_URL}/og-image.png`,
+  url: `${SITE_URL}/og.png`,
+  secureUrl: `${SITE_URL}/og.png`,
+  type: 'image/png',
   width: 1200,
   height: 630,
-  alt: 'Gullak: every rupee, sorted on its own.',
+  alt: 'Gullak: every rupee, sorted on its own. Free for iPhone and Android, no bank login.',
 };
 
 export const SITE_DESCRIPTION =

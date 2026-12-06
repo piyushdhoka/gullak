@@ -1128,6 +1128,144 @@
   opacity: 0.85;
 }
 
+/* ---------- GitHub star: a cream split pill beside "Get Gullak" (GitHub mark | gold star + count) ---------- */
+
+.ghMark {
+  flex-shrink: 0;
+}
+
+.navStar {
+  display: none;
+  align-items: stretch;
+  margin-left: auto;
+  border-radius: 999px;
+  border: 2px solid var(--outline);
+  background: var(--card-hi);
+  color: var(--ink) !important;
+  text-decoration: none;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  box-shadow: 2px 2px 0 var(--shadow);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+.navStarLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px 0 11px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* The word "Star" only where there's room; the mark alone says GitHub on phones. */
+.navStarWord {
+  display: none;
+}
+
+.navStarCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 46px;
+  padding: 0 12px 0 9px;
+  justify-content: center;
+  border-left: 2px solid var(--outline);
+  background: var(--cream);
+  font-family: var(--pixel);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-color-scheme: dark) {
+  .navStarCount {
+    background: var(--fill);
+  }
+}
+
+/* Phones from 370 px wide have room for the compact pill; narrower screens keep the nav to logo + CTA. */
+@media (min-width: 370px) {
+  .navStar {
+    display: inline-flex;
+  }
+  .navCta {
+    margin-left: 0;
+  }
+}
+
+/* On phones the nav tightens up a little so logo, star and CTA all fit without squeezing the logo. */
+@media (max-width: 479px) {
+  .nav {
+    gap: 8px;
+  }
+  .navBrand {
+    flex-shrink: 0;
+  }
+  .navStarLabel {
+    padding: 0 7px 0 9px;
+  }
+  .navStarCount {
+    min-width: 0;
+    padding: 0 10px 0 7px;
+    font-size: 22px;
+  }
+  .navCta {
+    padding: 9px 14px;
+  }
+}
+
+@media (min-width: 720px) {
+  .navStar {
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .navStarWord {
+    display: inline;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navStar:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--shadow);
+  }
+  .navStar:hover .navStarCount svg {
+    animation: starWiggle 420ms steps(4) both;
+  }
+}
+
+.navStar:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navStar:hover .navStarCount svg {
+    animation: none;
+  }
+}
+
+@keyframes starWiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+
 /* ---------- next ---------- */
 
 .next {

@@ -15,7 +15,8 @@
     "postbuild:web": "node scripts/seo.mjs clean",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "icons": "node scripts/assets.mjs"
+    "icons": "node scripts/assets.mjs",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/geist": "^0.4.2",
