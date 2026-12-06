@@ -138,16 +138,17 @@ export function ReceiptScan({ initialFile, onGuess }: { initialFile?: ReceiptPho
 
   return (
     <View style={styles.row}>
-      <SourceTile icon="camera" label="Take photo" hint="Scan a receipt" onPress={() => pick('camera')} />
-      <SourceTile icon="photos" label="From gallery" hint="Saved photo" onPress={() => pick('gallery')} />
+      <SourceTile icon="camera" label="Take photo" hint="Scan a receipt" onPress={() => pick('camera')} inRow />
+      <SourceTile icon="photos" label="From gallery" hint="Saved photo" onPress={() => pick('gallery')} inRow />
     </View>
   );
 }
 
-function SourceTile({ icon, label, hint, onPress }: { icon: GlyphName; label: string; hint: string; onPress: () => void }) {
+/** `inRow`: shares a row with another tile. In the stacked sheet it must not flex, or the column collapses on Android. */
+function SourceTile({ icon, label, hint, onPress, inRow = false }: { icon: GlyphName; label: string; hint: string; onPress: () => void; inRow?: boolean }) {
   const c = useColors();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}. ${hint}`} style={styles.flex}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}. ${hint}`} style={inRow ? styles.flex : undefined}>
       {({ pressed }) => (
         <Sticker color={c.card} radius={14} pressed={pressed} style={styles.tile}>
           <Glyph name={icon} size={22} color={c.tint} />

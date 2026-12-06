@@ -4,6 +4,7 @@
 import { categorize, isCategory, isOpaquePayee, smsHints, type CategorySource, type SmsHints } from './categorize.ts';
 import { parseSms, payeeKeyOf, type Channel, type Direction } from './parse-sms.ts';
 import { paymentPush, unreadSmsPush, type RichPush } from './push-voice.ts';
+import { sha256Bytes } from './sha256.ts';
 
 export type SmsStatus = 'parsed' | 'duplicate' | 'ignored' | 'unrecognised';
 
@@ -112,8 +113,11 @@ export function isBankSender(address: string): boolean {
 
 export async function sha256Hex(text: string): Promise<string> {
   const bytes = new TextEncoder().encode(text);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  // Hermes (the Android app's JS engine) has no crypto.subtle: without this fallback every bank SMS threw here
+  // on the phone and nothing was ever sent.
+  const subtle = (globalThis as { crypto?: { subtle?: SubtleCrypto } }).crypto?.subtle;
+  const digest = subtle ? new Uint8Array(await subtle.digest('SHA-256', bytes)) : sha256Bytes(bytes);
+  return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 export function normaliseReceivedAt(value: string | null | undefined, now: Date): string {

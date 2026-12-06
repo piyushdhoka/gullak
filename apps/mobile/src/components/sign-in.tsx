@@ -145,7 +145,7 @@ export function SignIn({ start = 'signin', recovering = false }: { start?: Start
   const copy = COPY[mode];
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.groupedBackground }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.groupedBackground }} behavior="padding">
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {/* The pot's clay with its cream wave band; the mascot sits on the edge. */}
         <View style={[styles.clay, { backgroundColor: c.tint, paddingTop: insets.top + 12, borderBottomColor: c.outline }]}>

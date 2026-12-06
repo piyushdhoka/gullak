@@ -4,7 +4,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ReceiptGuess } from '@gullak/core/receipt.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryGrid, groupAmount, Keypad, PillChoices, typeAmount, type AmountKey } from '@/components/add-parts';
@@ -166,7 +166,7 @@ export default function AddScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <Screen title={sms ? 'Add from SMS' : 'Add a payment'} largeTitle={false} back="Cancel" tabBar={false}>
         {sms ? null : (
           <View style={styles.pad}>
