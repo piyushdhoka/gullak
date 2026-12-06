@@ -2,7 +2,7 @@
 
 > Gullak (written Gulलक) is a free expense tracker for India, on Android and iPhone. It turns the SMS your bank already sends after every payment (UPI with GPay, PhonePe, Paytm, CRED or BHIM; cards; NEFT/IMPS; ATM) into a sorted, totalled expense, so there is nothing to type. No bank login, and the text of an SMS is never stored. Android: an app downloaded from the website that reads bank SMS on the phone. iPhone: added to the Home Screen from Safari, with a Shortcuts automation that forwards bank SMS.
 
-Gullak is open source (MIT) and made by [Piyush Dhoka](https://piyush.sparkstudio.co.in/), [Vedant Pandhare](https://vedant.sparkstudio.co.in/) and [Aadarsh Pathre](https://aadarsh.sparkstudio.co.in/). Website: https://gullak.sparkstudio.co.in. It is not on the Play Store or App Store.
+Gullak is open source (Apache 2.0) and made by [Piyush Dhoka](https://piyush.sparkstudio.co.in/), [Vedant Pandhare](https://vedant.sparkstudio.co.in/) and [Aadarsh Pathre](https://aadarsh.sparkstudio.co.in/). Website: https://gullak.sparkstudio.co.in. It is not on the Play Store or App Store.
 
 Key facts:
 - Price: free, no ads.

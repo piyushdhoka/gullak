@@ -237,7 +237,7 @@ function Site({
             <a className={styles.footerGithub} href={REPO_URL} target="_blank" rel="noopener" aria-label="Gullak on GitHub">
               <GitHubMark size={20} />
             </a>
-            Open source under the MIT License.
+            Open source under the Apache License 2.0.
           </p>
           <p>Made in India, for every rupee.</p>
         </div>
