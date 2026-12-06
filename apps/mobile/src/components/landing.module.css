@@ -1128,10 +1128,12 @@
   opacity: 0.85;
 }
 
-/* ---------- GitHub star: a cream split pill beside "Get Gullak" (GitHub mark | gold star + count) ---------- */
+/* ---------- GitHub star: a split sticker pill beside "Get Gullak", like GitHub's own star button ---------- */
 
-.ghMark {
+.ghMark,
+.starGlyph {
   flex-shrink: 0;
+  display: block;
 }
 
 .navStar {
@@ -1143,7 +1145,8 @@
   background: var(--card-hi);
   color: var(--ink) !important;
   text-decoration: none;
-  line-height: 1;
+  font-size: 15px;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   box-shadow: 2px 2px 0 var(--shadow);
@@ -1155,16 +1158,16 @@
     box-shadow 90ms ease-out;
 }
 
-.navStarLabel {
+.navStarMain {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 0 10px 0 11px;
-  font-size: 15px;
-  font-weight: 700;
+  /* Same 9px + text line as "Get Gullak", so the two pills are exactly the same height. */
+  padding: 9px 12px 9px 13px;
+  transition: background-color 120ms ease;
 }
 
-/* The word "Star" only where there's room; the mark alone says GitHub on phones. */
+/* "Star" where there's room; on phones the GitHub mark says it. */
 .navStarWord {
   display: none;
 }
@@ -1172,15 +1175,34 @@
 .navStarCount {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-width: 46px;
-  padding: 0 12px 0 9px;
-  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px 9px 11px;
   border-left: 2px solid var(--outline);
   background: var(--cream);
-  font-family: var(--pixel);
-  font-size: 24px;
+  transition: background-color 120ms ease;
+}
+
+.navStarNum {
+  position: relative;
+  min-width: 1ch;
   font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+/* Until GitHub answers: a soft bar where the number goes, so nothing shifts when it lands. */
+.navStarNum[data-loading] {
+  min-width: 18px;
+  height: 12px;
+  border-radius: 4px;
+  color: transparent;
+  background: linear-gradient(90deg, var(--fill) 0 30%, var(--fill-2) 50%, var(--fill) 70% 100%) 0 0 / 300% 100%;
+  animation: starShimmer 1.1s linear infinite;
+}
+
+@keyframes starShimmer {
+  to {
+    background-position: -150% 0;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1189,34 +1211,12 @@
   }
 }
 
-/* Phones from 370 px wide have room for the compact pill; narrower screens keep the nav to logo + CTA. */
 @media (min-width: 370px) {
   .navStar {
     display: inline-flex;
   }
   .navCta {
     margin-left: 0;
-  }
-}
-
-/* On phones the nav tightens up a little so logo, star and CTA all fit without squeezing the logo. */
-@media (max-width: 479px) {
-  .nav {
-    gap: 8px;
-  }
-  .navBrand {
-    flex-shrink: 0;
-  }
-  .navStarLabel {
-    padding: 0 7px 0 9px;
-  }
-  .navStarCount {
-    min-width: 0;
-    padding: 0 10px 0 7px;
-    font-size: 22px;
-  }
-  .navCta {
-    padding: 9px 14px;
   }
 }
 
@@ -1232,13 +1232,36 @@
   }
 }
 
+/* Phones: the nav tightens a little so logo, star and CTA all fit without squeezing the logo. */
+@media (max-width: 479px) {
+  .nav {
+    gap: 8px;
+  }
+  .navBrand {
+    flex-shrink: 0;
+  }
+  .navStarMain {
+    padding-inline: 10px 8px;
+  }
+  .navStarCount {
+    gap: 5px;
+    padding-inline: 8px 11px;
+  }
+  .navCta {
+    padding: 9px 14px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .navStar:hover {
     transform: translate(1px, 1px);
     box-shadow: 1px 1px 0 var(--shadow);
   }
-  .navStar:hover .navStarCount svg {
-    animation: starWiggle 420ms steps(4) both;
+  .navStar:hover .navStarMain {
+    background: var(--fill-2);
+  }
+  .navStar:hover .starGlyph {
+    animation: starPop 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
 }
 
@@ -1247,22 +1270,63 @@
   box-shadow: 0 0 0 var(--shadow);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .navStar:hover .navStarCount svg {
-    animation: none;
+@keyframes starPop {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+  45% {
+    transform: scale(1.35) rotate(-18deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
   }
 }
 
-@keyframes starWiggle {
-  0%,
-  100% {
-    transform: rotate(0);
+/* Footer: a round GitHub button beside the licence line, and the mark on the "Source code" link. */
+.footerOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footerGithub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink) !important;
+  border: 2px solid var(--outline);
+  box-shadow: 2px 2px 0 var(--shadow);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footerGithub:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--shadow);
   }
-  25% {
-    transform: rotate(-14deg);
-  }
-  75% {
-    transform: rotate(14deg);
+}
+
+.footerGithub:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--shadow);
+}
+
+.footerCols a.footerSource {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navStar:hover .starGlyph,
+  .navStarNum[data-loading] {
+    animation: none;
   }
 }
 

@@ -201,7 +201,8 @@ function Site({
                 <SiteLink href="/privacy">Privacy policy</SiteLink>
               </li>
               <li>
-                <a href={REPO_URL} target="_blank" rel="noopener">
+                <a href={REPO_URL} target="_blank" rel="noopener" className={styles.footerSource}>
+                  <GitHubMark size={16} />
                   Source code
                 </a>
               </li>
@@ -232,7 +233,12 @@ function Site({
           <Mascot size={120} className={styles.footerMascot} />
         </div>
         <div className={styles.footerFine}>
-          <p>Open source under the MIT License.</p>
+          <p className={styles.footerOpen}>
+            <a className={styles.footerGithub} href={REPO_URL} target="_blank" rel="noopener" aria-label="Gullak on GitHub">
+              <GitHubMark size={20} />
+            </a>
+            Open source under the MIT License.
+          </p>
           <p>Made in India, for every rupee.</p>
         </div>
       </footer>
@@ -886,41 +892,26 @@ function GitHubMark({ size = 18 }: { size?: number }) {
   );
 }
 
-/* A 9×9 pixel star ('#' gold, '+' highlight), drawn on an 11×11 grid with a one-pixel dark outline around it. */
-const STAR_ROWS = ['....#....', '...#+#...', '...#+#...', '###++####', '.#######.', '..#####..', '..#####..', '.###.###.', '.##...##.'];
-const STAR_PATHS = (() => {
-  const at = (x: number, y: number) => STAR_ROWS[y - 1]?.[x - 1] ?? '.';
-  const cell = (x: number, y: number) => `M${x} ${y}h1v1h-1z`;
-  let fill = '';
-  let hi = '';
-  let edge = '';
-  for (let y = 0; y < 11; y++) {
-    for (let x = 0; x < 11; x++) {
-      const c = at(x, y);
-      if (c === '#') fill += cell(x, y);
-      else if (c === '+') hi += cell(x, y);
-      else if ([-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => at(x + dx, y + dy) !== '.'))) edge += cell(x, y);
-    }
-  }
-  return { fill, hi, edge };
-})();
-
-/** A gold pixel star with a dark outline; `hollow` draws only the outline, in the text colour (the empty slot). */
-function PixelStar({ size = 24, hollow, className }: { size?: number; hollow?: boolean; className?: string }) {
+/** GitHub's star (Octicons, MIT) in the coin's gold with the site's dark outline. */
+function StarGlyph({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 11 11" aria-hidden focusable="false" shapeRendering="crispEdges" className={className}>
-      <path d={STAR_PATHS.edge} fill={hollow ? 'currentColor' : '#1C0F0C'} />
-      {hollow ? null : (
-        <>
-          <path d={STAR_PATHS.fill} fill="#F5A90F" />
-          <path d={STAR_PATHS.hi} fill="#FFE08A" />
-        </>
-      )}
+    <svg width={size} height={size} viewBox="-1 -1 18 18" aria-hidden focusable="false" className={styles.starGlyph}>
+      <path
+        d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"
+        fill="#F5A90F"
+        stroke="#1C0F0C"
+        strokeWidth={1.4}
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
-/** The nav's "Star on GitHub" button: GitHub mark | gold star and the live count. On every page. */
+/**
+ * The nav's "Star on GitHub" button, on every page: a split sticker pill like GitHub's own, the same height as
+ * "Get Gullak". Left: the GitHub mark and "Star"; right: a gold star and the live count, which ticks up from 0
+ * once it arrives (a shimmer holds its place until then). If GitHub can't be reached the count side is left out.
+ */
 function NavStar() {
   const stars = useRepoStars();
   const known = typeof stars === 'number';
@@ -931,15 +922,20 @@ function NavStar() {
       target="_blank"
       rel="noopener"
       data-star=""
-      aria-label={known ? `Star Gullak on GitHub (${stars} ${stars === 1 ? 'star' : 'stars'})` : 'Star Gullak on GitHub'}>
-      <span className={styles.navStarLabel}>
+      title="Star Gullak on GitHub"
+      aria-label={known ? `Star Gullak on GitHub, ${stars} ${stars === 1 ? 'star' : 'stars'}` : 'Star Gullak on GitHub'}>
+      <span className={styles.navStarMain}>
         <GitHubMark size={18} />
         <span className={styles.navStarWord}>Star</span>
       </span>
-      <span className={styles.navStarCount}>
-        <PixelStar size={16} />
-        {known ? compact.format(stars) : null}
-      </span>
+      {stars === null ? null : (
+        <span className={styles.navStarCount}>
+          <StarGlyph size={17} />
+          <span className={styles.navStarNum} data-loading={!known || undefined}>
+            {known && stars >= 10000 ? compact.format(stars) : <NumberTicker value={known ? stars : 0} />}
+          </span>
+        </span>
+      )}
     </a>
   );
 }
